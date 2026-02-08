@@ -58,6 +58,7 @@ The phase allows the declarer to announce contract commitments (Game, Seven, Hun
 - T-052: Contract and doubling state management
 - T-053: Server API for contract selection phase
 - T-054: Web UI for contract selection and doubling
+- T-055: E2E test for contract selection and doubling
 
 ## Related Documentation
 
