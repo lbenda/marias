@@ -6,6 +6,8 @@ import cz.lbenda.games.marias.engine.model.createShuffledDeck
 import cz.lbenda.games.marias.engine.rules.determineTrickWinner
 import cz.lbenda.games.marias.engine.rules.validate
 import cz.lbenda.games.marias.engine.state.*
+import cz.lbenda.games.marias.engine.state.Commitment
+import cz.lbenda.games.marias.engine.state.OpenHandState
 
 fun reduce(state: GameState, action: GameAction): GameState {
     validate(state, action)?.let { return state.copy(error = it, version = state.version + 1) }
@@ -27,12 +29,13 @@ fun reduce(state: GameState, action: GameAction): GameState {
         is GameAction.PlaceBid -> placeBidReducer(state, action)
         is GameAction.Pass -> passReducer(state, action)
         is GameAction.ExchangeTalon -> exchangeTalonReducer(state, action)
-        is GameAction.SelectTrump -> state.copy(
-            trump = action.trump,
-            phase = GamePhase.PLAYING,
-            currentPlayerIndex = (state.dealerIndex + 1) % 3,
-            trick = TrickState(leadPlayerId = state.playerOrder[(state.dealerIndex + 1) % 3])
-        )
+        is GameAction.SelectTrump -> selectTrumpReducer(state, action)
+        is GameAction.AnnounceContract -> announceContractReducer(state, action)
+        is GameAction.AcceptContracts -> acceptContractsReducer(state, action)
+        is GameAction.DoubleCommitment -> doubleCommitmentReducer(state, action)
+        is GameAction.AnnounceDefenseContract -> announceDefenseContractReducer(state, action)
+        is GameAction.DeclareOpenHand -> declareOpenHandReducer(state, action)
+        is GameAction.RespondToOpenHand -> respondToOpenHandReducer(state, action)
         is GameAction.PlayCard -> playCardReducer(state, action)
         is GameAction.DeclareMarriage -> state // TODO: track marriages
         is GameAction.StartNewRound -> state.copy(
@@ -46,6 +49,7 @@ fun reduce(state: GameState, action: GameAction): GameState {
             declarerId = null,
             dealing = DealingState(),
             bidding = BiddingState(),
+            contractSelection = ContractSelectionState(),
             trick = TrickState(),
             tricksPlayed = 0,
             phase = GamePhase.DEALING,
@@ -289,31 +293,228 @@ private fun exchangeTalonReducer(state: GameState, action: GameAction.ExchangeTa
     val handWithTalon = declarer.hand + state.talon
     val newHand = handWithTalon.filterNot { it in action.cardsToDiscard }
 
-    // After discard: if trump was selected early and trump card is still on desk,
-    // we need to handle the "barva?" phase. For now, proceed to playing.
-    val nextPhase = if (state.gameType?.requiresTrump == true && state.trump == null) {
-        GamePhase.TRUMP_SELECTION
-    } else {
-        GamePhase.PLAYING
+    val nextPhase = when {
+        state.gameType?.requiresTrump == true && state.trump == null -> GamePhase.TRUMP_SELECTION
+        state.gameType?.requiresTrump == true && state.trump != null -> GamePhase.CONTRACT_SELECTION
+        else -> GamePhase.PLAYING
     }
 
-    // After talon exchange, trump card returns to hand (if it was on desk)
-    val finalHand = if (state.trumpCard != null && state.trumpCard !in newHand) {
+    // Trump card stays on desk during CONTRACT_SELECTION, returns to hand otherwise
+    val finalHand = if (nextPhase != GamePhase.CONTRACT_SELECTION && state.trumpCard != null && state.trumpCard !in newHand) {
         newHand + state.trumpCard
     } else {
         newHand
     }
 
+    val declarerId = state.declarerId!!
     val leadPlayerId = state.playerOrder[(state.dealerIndex + 1) % 3]
     return state.copy(
         players = state.players + (action.playerId to declarer.copy(hand = finalHand)),
         talon = action.cardsToDiscard,
         phase = nextPhase,
+        contractSelection = if (nextPhase == GamePhase.CONTRACT_SELECTION) {
+            ContractSelectionState(currentResponderId = declarerId)
+        } else state.contractSelection,
         trick = if (nextPhase == GamePhase.PLAYING) TrickState(leadPlayerId = leadPlayerId) else state.trick,
-        currentPlayerIndex = if (nextPhase == GamePhase.PLAYING) {
-            state.playerOrder.indexOf(leadPlayerId)
+        currentPlayerIndex = when (nextPhase) {
+            GamePhase.CONTRACT_SELECTION -> state.playerOrder.indexOf(declarerId)
+            GamePhase.PLAYING -> state.playerOrder.indexOf(leadPlayerId)
+            else -> state.currentPlayerIndex
+        }
+    )
+}
+
+private fun selectTrumpReducer(state: GameState, action: GameAction.SelectTrump): GameState {
+    val declarerId = state.declarerId!!
+    return state.copy(
+        trump = action.trump,
+        phase = GamePhase.CONTRACT_SELECTION,
+        currentPlayerIndex = state.playerOrder.indexOf(declarerId),
+        contractSelection = ContractSelectionState(currentResponderId = declarerId)
+    )
+}
+
+// --- Contract Selection Reducers ---
+
+private fun announceContractReducer(state: GameState, action: GameAction.AnnounceContract): GameState {
+    val cs = state.contractSelection
+    val commitment = Commitment(
+        id = "c${cs.nextCommitmentId}",
+        contractType = action.contractType,
+        ownerId = action.playerId,
+        ownerSide = Side.DECLARER
+    )
+    val nextResponder = nextContractResponder(state, action.playerId)
+    return state.copy(
+        contractSelection = cs.copy(
+            declarerCommitment = commitment,
+            acceptedSinceLastRaise = setOf(action.playerId),
+            currentResponderId = nextResponder,
+            nextCommitmentId = cs.nextCommitmentId + 1
+        ),
+        currentPlayerIndex = state.playerOrder.indexOf(nextResponder)
+    )
+}
+
+private fun acceptContractsReducer(state: GameState, action: GameAction.AcceptContracts): GameState {
+    val cs = state.contractSelection
+    val newAccepted = cs.acceptedSinceLastRaise + action.playerId
+    if (newAccepted.size >= 3) {
+        return transitionFromContractSelection(state.copy(
+            contractSelection = cs.copy(acceptedSinceLastRaise = newAccepted)
+        ))
+    }
+    val nextResponder = nextContractResponder(state, action.playerId)
+    return state.copy(
+        contractSelection = cs.copy(
+            acceptedSinceLastRaise = newAccepted,
+            currentResponderId = nextResponder
+        ),
+        currentPlayerIndex = state.playerOrder.indexOf(nextResponder)
+    )
+}
+
+private fun doubleCommitmentReducer(state: GameState, action: GameAction.DoubleCommitment): GameState {
+    val cs = state.contractSelection
+    val playerSide = state.sideOf(action.playerId)!!
+    val updatedCs = updateCommitment(cs, action.commitmentId) { c ->
+        c.copy(doublingLevel = c.doublingLevel + 1, lastDoubledBySide = playerSide)
+    }
+    val nextResponder = nextContractResponder(state, action.playerId)
+    return state.copy(
+        contractSelection = updatedCs.copy(
+            acceptedSinceLastRaise = setOf(action.playerId),
+            currentResponderId = nextResponder
+        ),
+        currentPlayerIndex = state.playerOrder.indexOf(nextResponder)
+    )
+}
+
+private fun announceDefenseContractReducer(state: GameState, action: GameAction.AnnounceDefenseContract): GameState {
+    val cs = state.contractSelection
+    val commitment = Commitment(
+        id = "c${cs.nextCommitmentId}",
+        contractType = action.contractType,
+        ownerId = action.playerId,
+        ownerSide = Side.DEFENSE
+    )
+    val nextResponder = nextContractResponder(state, action.playerId)
+    return state.copy(
+        contractSelection = cs.copy(
+            defenseCommitments = cs.defenseCommitments + commitment,
+            acceptedSinceLastRaise = setOf(action.playerId),
+            currentResponderId = nextResponder,
+            nextCommitmentId = cs.nextCommitmentId + 1
+        ),
+        currentPlayerIndex = state.playerOrder.indexOf(nextResponder)
+    )
+}
+
+private fun declareOpenHandReducer(state: GameState, action: GameAction.DeclareOpenHand): GameState {
+    val cs = state.contractSelection
+    val defenseIds = state.defensePlayerIds
+    val firstDefense = defenseIds.first()
+    return state.copy(
+        contractSelection = cs.copy(
+            openHand = OpenHandState(declaringPlayerId = action.playerId),
+            waitingForOpenHandResponse = true,
+            currentResponderId = firstDefense
+        ),
+        currentPlayerIndex = state.playerOrder.indexOf(firstDefense)
+    )
+}
+
+private fun respondToOpenHandReducer(state: GameState, action: GameAction.RespondToOpenHand): GameState {
+    val cs = state.contractSelection
+    val oh = cs.openHand!!
+    val newResponses = oh.defenseResponses + (action.playerId to action.accept)
+    val updatedOh = oh.copy(defenseResponses = newResponses)
+
+    // If any defense rejects, resume contract flow
+    if (!action.accept) {
+        val nextResponder = nextContractResponder(state, action.playerId)
+        return state.copy(
+            contractSelection = cs.copy(
+                openHand = updatedOh,
+                waitingForOpenHandResponse = false,
+                currentResponderId = nextResponder
+            ),
+            currentPlayerIndex = state.playerOrder.indexOf(nextResponder)
+        )
+    }
+
+    // If both responded
+    if (updatedOh.resolved) {
+        return if (updatedOh.accepted) {
+            // Both accept -> SCORING (auto-win)
+            state.copy(
+                contractSelection = cs.copy(openHand = updatedOh, waitingForOpenHandResponse = false),
+                phase = GamePhase.SCORING
+            )
         } else {
-            state.currentPlayerIndex
+            // Should not reach here (rejection handled above), but just in case
+            val nextResponder = nextContractResponder(state, action.playerId)
+            state.copy(
+                contractSelection = cs.copy(
+                    openHand = updatedOh,
+                    waitingForOpenHandResponse = false,
+                    currentResponderId = nextResponder
+                ),
+                currentPlayerIndex = state.playerOrder.indexOf(nextResponder)
+            )
+        }
+    }
+
+    // First defense accepted, waiting for second
+    val defenseIds = state.defensePlayerIds
+    val nextDefense = defenseIds.first { it != action.playerId }
+    return state.copy(
+        contractSelection = cs.copy(
+            openHand = updatedOh,
+            currentResponderId = nextDefense
+        ),
+        currentPlayerIndex = state.playerOrder.indexOf(nextDefense)
+    )
+}
+
+// --- Contract Selection Helpers ---
+
+private fun nextContractResponder(state: GameState, currentPlayerId: String): String {
+    val idx = state.playerOrder.indexOf(currentPlayerId)
+    return state.playerOrder[(idx + 1) % state.playerOrder.size]
+}
+
+private fun transitionFromContractSelection(state: GameState): GameState {
+    val declarerId = state.declarerId!!
+    val declarer = state.players[declarerId]!!
+
+    // Return trump card to declarer's hand
+    val finalHand = if (state.trumpCard != null && state.trumpCard !in declarer.hand) {
+        declarer.hand + state.trumpCard
+    } else {
+        declarer.hand
+    }
+
+    val leadPlayerId = state.playerOrder[(state.dealerIndex + 1) % state.playerOrder.size]
+    return state.copy(
+        players = state.players + (declarerId to declarer.copy(hand = finalHand)),
+        phase = GamePhase.PLAYING,
+        trick = TrickState(leadPlayerId = leadPlayerId),
+        currentPlayerIndex = state.playerOrder.indexOf(leadPlayerId)
+    )
+}
+
+private fun updateCommitment(
+    cs: ContractSelectionState,
+    commitmentId: String,
+    transform: (Commitment) -> Commitment
+): ContractSelectionState {
+    if (cs.declarerCommitment?.id == commitmentId) {
+        return cs.copy(declarerCommitment = transform(cs.declarerCommitment))
+    }
+    return cs.copy(
+        defenseCommitments = cs.defenseCommitments.map {
+            if (it.id == commitmentId) transform(it) else it
         }
     )
 }

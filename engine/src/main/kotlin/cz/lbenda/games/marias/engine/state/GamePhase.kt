@@ -9,6 +9,7 @@ enum class GamePhase {
     BIDDING,
     TALON_EXCHANGE,
     TRUMP_SELECTION,
+    CONTRACT_SELECTION,
     PLAYING,
     SCORING,
     FINISHED

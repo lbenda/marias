@@ -2,6 +2,7 @@ package cz.lbenda.games.marias.engine.action
 
 import cz.lbenda.games.marias.engine.model.Card
 import cz.lbenda.games.marias.engine.model.Suit
+import cz.lbenda.games.marias.engine.state.ContractType
 import cz.lbenda.games.marias.engine.state.DealPattern
 import cz.lbenda.games.marias.engine.state.GameType
 import kotlinx.serialization.SerialName
@@ -47,6 +48,25 @@ sealed class GameAction {
 
     @Serializable @SerialName("trump")
     data class SelectTrump(override val playerId: String, val trump: Suit) : GameAction()
+
+    // Contract Selection Actions
+    @Serializable @SerialName("announcecontract")
+    data class AnnounceContract(override val playerId: String, val contractType: ContractType) : GameAction()
+
+    @Serializable @SerialName("acceptcontracts")
+    data class AcceptContracts(override val playerId: String) : GameAction()
+
+    @Serializable @SerialName("doublecommitment")
+    data class DoubleCommitment(override val playerId: String, val commitmentId: String) : GameAction()
+
+    @Serializable @SerialName("defensecontract")
+    data class AnnounceDefenseContract(override val playerId: String, val contractType: ContractType) : GameAction()
+
+    @Serializable @SerialName("openhand")
+    data class DeclareOpenHand(override val playerId: String) : GameAction()
+
+    @Serializable @SerialName("respondopenhand")
+    data class RespondToOpenHand(override val playerId: String, val accept: Boolean) : GameAction()
 
     @Serializable @SerialName("play")
     data class PlayCard(override val playerId: String, val card: Card) : GameAction()

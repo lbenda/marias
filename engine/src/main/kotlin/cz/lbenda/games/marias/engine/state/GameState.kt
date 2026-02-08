@@ -21,6 +21,7 @@ data class GameState(
     val declarerId: String? = null,
     val dealing: DealingState = DealingState(),
     val bidding: BiddingState = BiddingState(),
+    val contractSelection: ContractSelectionState = ContractSelectionState(),
     val trick: TrickState = TrickState(),
     val tricksPlayed: Int = 0,
     val roundNumber: Int = 1,
@@ -28,4 +29,22 @@ data class GameState(
 ) : BaseGameState() {
     /** The player who chooses trump first (player after dealer) */
     val chooserId: String? get() = playerOrder.getOrNull((dealerIndex + 1) % playerOrder.size)
+
+    /** Defense player IDs in clockwise order from declarer. */
+    val defensePlayerIds: List<String> get() {
+        val did = declarerId ?: return emptyList()
+        val idx = playerOrder.indexOf(did)
+        if (idx < 0) return emptyList()
+        return listOf(
+            playerOrder[(idx + 1) % playerOrder.size],
+            playerOrder[(idx + 2) % playerOrder.size]
+        )
+    }
+
+    /** Which side a player is on during contract selection. */
+    fun sideOf(playerId: String): Side? = when (playerId) {
+        declarerId -> Side.DECLARER
+        in defensePlayerIds -> Side.DEFENSE
+        else -> null
+    }
 }

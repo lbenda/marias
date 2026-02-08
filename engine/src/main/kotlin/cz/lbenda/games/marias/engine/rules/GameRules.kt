@@ -9,6 +9,7 @@ import cz.lbenda.games.marias.engine.state.DealingPhase
 import cz.lbenda.games.marias.engine.state.GamePhase
 import cz.lbenda.games.marias.engine.state.GameState
 import cz.lbenda.games.marias.engine.state.GameType
+import cz.lbenda.games.marias.engine.state.Side
 
 fun validate(state: GameState, action: GameAction): String? = when (action) {
     is GameAction.JoinGame -> when {
@@ -71,6 +72,12 @@ fun validate(state: GameState, action: GameAction): String? = when (action) {
         !canAnnounceSevenVariant(state.gameType, action.trump, state.talon) -> "Cannot announce Seven - trump 7 was discarded"
         else -> null
     }
+    is GameAction.AnnounceContract -> validateAnnounceContract(state, action)
+    is GameAction.AcceptContracts -> validateAcceptContracts(state, action)
+    is GameAction.DoubleCommitment -> validateDoubleCommitment(state, action)
+    is GameAction.AnnounceDefenseContract -> validateAnnounceDefenseContract(state, action)
+    is GameAction.DeclareOpenHand -> validateDeclareOpenHand(state, action)
+    is GameAction.RespondToOpenHand -> validateRespondToOpenHand(state, action)
     is GameAction.PlayCard -> validatePlayCard(state, action)
     is GameAction.DeclareMarriage -> when {
         state.phase != GamePhase.PLAYING -> "Not playing phase"
@@ -148,6 +155,77 @@ fun isValidTalonDiscard(cards: List<Card>, gameType: GameType?): Boolean {
  * Validates that Seven-variant game types can be announced.
  * If trump 7 was discarded to talon, Seven variants cannot be announced.
  */
+// --- Contract Selection Validation ---
+
+private fun validateAnnounceContract(state: GameState, action: GameAction.AnnounceContract): String? {
+    if (state.phase != GamePhase.CONTRACT_SELECTION) return "Not contract selection phase"
+    if (state.contractSelection.currentResponderId != action.playerId) return "Not your turn"
+    if (action.playerId != state.declarerId) return "Only declarer can announce contract"
+    if (state.contractSelection.declarerCommitment != null) return "Contract already announced"
+    return null
+}
+
+private fun validateAcceptContracts(state: GameState, action: GameAction.AcceptContracts): String? {
+    if (state.phase != GamePhase.CONTRACT_SELECTION) return "Not contract selection phase"
+    if (state.contractSelection.currentResponderId != action.playerId) return "Not your turn"
+    if (state.contractSelection.declarerCommitment == null) return "No commitment to accept"
+    if (state.contractSelection.waitingForOpenHandResponse) return "Must respond to open hand first"
+    return null
+}
+
+private fun validateDoubleCommitment(state: GameState, action: GameAction.DoubleCommitment): String? {
+    if (state.phase != GamePhase.CONTRACT_SELECTION) return "Not contract selection phase"
+    if (state.contractSelection.currentResponderId != action.playerId) return "Not your turn"
+    if (state.contractSelection.waitingForOpenHandResponse) return "Must respond to open hand first"
+    val cs = state.contractSelection
+    val commitment = findCommitment(cs, action.commitmentId)
+        ?: return "Commitment not found"
+    if (commitment.doublingLevel >= 4) return "Maximum doubling level reached"
+    val playerSide = state.sideOf(action.playerId) ?: return "Player not in game"
+    if (commitment.doublingLevel == 0) {
+        // First double: must be opposing side
+        if (playerSide == commitment.ownerSide) return "Cannot double own commitment at level 0"
+    } else {
+        // Alternating: last doubled by side must be opposing
+        if (commitment.lastDoubledBySide == playerSide) return "Opposing side must raise first"
+    }
+    return null
+}
+
+private fun validateAnnounceDefenseContract(state: GameState, action: GameAction.AnnounceDefenseContract): String? {
+    if (state.phase != GamePhase.CONTRACT_SELECTION) return "Not contract selection phase"
+    if (state.contractSelection.currentResponderId != action.playerId) return "Not your turn"
+    if (state.contractSelection.waitingForOpenHandResponse) return "Must respond to open hand first"
+    if (state.sideOf(action.playerId) != Side.DEFENSE) return "Only defense can announce defense contract"
+    val cs = state.contractSelection
+    if (cs.defenseCommitments.size >= 2) return "Maximum defense commitments reached"
+    if (cs.defenseCommitments.any { it.ownerId == action.playerId }) return "Already announced a defense contract"
+    if (cs.defenseCommitments.any { it.contractType == action.contractType }) return "Duplicate defense contract type"
+    return null
+}
+
+private fun validateDeclareOpenHand(state: GameState, action: GameAction.DeclareOpenHand): String? {
+    if (state.phase != GamePhase.CONTRACT_SELECTION) return "Not contract selection phase"
+    if (state.contractSelection.currentResponderId != action.playerId) return "Not your turn"
+    if (state.contractSelection.openHand != null) return "Open hand already declared"
+    return null
+}
+
+private fun validateRespondToOpenHand(state: GameState, action: GameAction.RespondToOpenHand): String? {
+    if (state.phase != GamePhase.CONTRACT_SELECTION) return "Not contract selection phase"
+    if (state.contractSelection.currentResponderId != action.playerId) return "Not your turn"
+    if (!state.contractSelection.waitingForOpenHandResponse) return "No open hand to respond to"
+    if (state.sideOf(action.playerId) != Side.DEFENSE) return "Only defense can respond to open hand"
+    val oh = state.contractSelection.openHand ?: return "No open hand declared"
+    if (action.playerId in oh.defenseResponses) return "Already responded to open hand"
+    return null
+}
+
+private fun findCommitment(cs: cz.lbenda.games.marias.engine.state.ContractSelectionState, id: String): cz.lbenda.games.marias.engine.state.Commitment? {
+    if (cs.declarerCommitment?.id == id) return cs.declarerCommitment
+    return cs.defenseCommitments.find { it.id == id }
+}
+
 fun canAnnounceSevenVariant(gameType: GameType?, trump: Suit, talon: List<Card>): Boolean {
     // Only check for Seven-variant game types
     val sevenVariants = setOf(GameType.SEVEN, GameType.HUNDRED_SEVEN, GameType.TWO_SEVENS)

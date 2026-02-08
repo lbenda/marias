@@ -9,10 +9,12 @@ import cz.lbenda.games.marias.engine.rules.canAnnounceSevenVariant
 import cz.lbenda.games.marias.engine.rules.hasMarriage
 import cz.lbenda.games.marias.engine.rules.validCards
 import cz.lbenda.games.marias.engine.state.ChooserDecisionType
+import cz.lbenda.games.marias.engine.state.ContractType
 import cz.lbenda.games.marias.engine.state.DealingPhase
 import cz.lbenda.games.marias.engine.state.GamePhase
 import cz.lbenda.games.marias.engine.state.GameState
 import cz.lbenda.games.marias.engine.state.GameType
+import cz.lbenda.games.marias.engine.state.Side
 
 /**
  * Implementation of Mariash rules as a [GameRuleSet].
@@ -85,6 +87,51 @@ class MariasRuleSet : GameRuleSet {
                     }
                 }
             }
+            GamePhase.CONTRACT_SELECTION -> {
+                val cs = mState.contractSelection
+                if (cs.currentResponderId == playerId) {
+                    if (cs.waitingForOpenHandResponse) {
+                        // Waiting for open hand response from defense
+                        if (mState.sideOf(playerId) == Side.DEFENSE) {
+                            actions.add(GameAction.RespondToOpenHand(playerId, true))
+                            actions.add(GameAction.RespondToOpenHand(playerId, false))
+                        }
+                    } else if (cs.declarerCommitment == null && playerId == mState.declarerId) {
+                        // Declarer's initial turn: announce contract
+                        ContractType.entries.forEach { ct ->
+                            actions.add(GameAction.AnnounceContract(playerId, ct))
+                        }
+                        if (cs.openHand == null) {
+                            actions.add(GameAction.DeclareOpenHand(playerId))
+                        }
+                    } else if (cs.declarerCommitment != null) {
+                        // Normal responding turn
+                        actions.add(GameAction.AcceptContracts(playerId))
+                        // Doubling options
+                        val allCommitments = listOfNotNull(cs.declarerCommitment) + cs.defenseCommitments
+                        allCommitments.forEach { commitment ->
+                            if (canDouble(mState, playerId, commitment)) {
+                                actions.add(GameAction.DoubleCommitment(playerId, commitment.id))
+                            }
+                        }
+                        // Defense contract options
+                        if (mState.sideOf(playerId) == Side.DEFENSE) {
+                            if (cs.defenseCommitments.size < 2 &&
+                                cs.defenseCommitments.none { it.ownerId == playerId }) {
+                                ContractType.entries.forEach { ct ->
+                                    if (cs.defenseCommitments.none { it.contractType == ct }) {
+                                        actions.add(GameAction.AnnounceDefenseContract(playerId, ct))
+                                    }
+                                }
+                            }
+                        }
+                        // Open hand (if not yet declared)
+                        if (cs.openHand == null) {
+                            actions.add(GameAction.DeclareOpenHand(playerId))
+                        }
+                    }
+                }
+            }
             GamePhase.PLAYING -> {
                 if (mState.playerOrder.getOrNull(mState.currentPlayerIndex) == playerId) {
                     validCards(mState, playerId).forEach { card ->
@@ -105,6 +152,15 @@ class MariasRuleSet : GameRuleSet {
         }
 
         return actions
+    }
+
+    private fun canDouble(state: GameState, playerId: String, commitment: cz.lbenda.games.marias.engine.state.Commitment): Boolean {
+        if (commitment.doublingLevel >= 4) return false
+        val playerSide = state.sideOf(playerId) ?: return false
+        if (commitment.doublingLevel == 0) {
+            return playerSide != commitment.ownerSide
+        }
+        return commitment.lastDoubledBySide != playerSide
     }
 
     override fun reduce(state: BaseGameState, action: GameAction): BaseGameState {

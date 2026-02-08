@@ -510,7 +510,7 @@ class TwoPhaseDealingTest {
     }
 
     @Test
-    fun `full flow - choose trump then discard returns trump to hand`() {
+    fun `full flow - choose trump then discard goes to contract selection`() {
         var state = setupPlayers()
         val deck = createOrderedDeck()
 
@@ -531,15 +531,25 @@ class TwoPhaseDealingTest {
         val cardsToDiscard = state.players["p2"]!!.hand.take(2)
         state = reduce(state, GameAction.ExchangeTalon("p2", cardsToDiscard))
 
-        // After discard: 11 - 2 = 9 in hand, trump returns = 10 cards
-        assertEquals(10, state.players["p2"]!!.hand.size)
+        // Should proceed to contract selection (trump game)
+        assertEquals(GamePhase.CONTRACT_SELECTION, state.phase)
         assertEquals(2, state.talon.size)
         assertEquals(cardsToDiscard.toSet(), state.talon.toSet())
 
-        // Trump card should be back in hand
-        assertTrue(trumpCard in state.players["p2"]!!.hand)
+        // Trump card stays on desk during contract selection
+        assertEquals(9, state.players["p2"]!!.hand.size)
+        assertFalse(trumpCard in state.players["p2"]!!.hand)
 
-        // Should proceed to playing
+        // Complete contract selection: announce and all accept
+        state = reduce(state, GameAction.AnnounceContract("p2", ContractType.GAME))
+        val r1 = state.contractSelection.currentResponderId!!
+        state = reduce(state, GameAction.AcceptContracts(r1))
+        val r2 = state.contractSelection.currentResponderId!!
+        state = reduce(state, GameAction.AcceptContracts(r2))
+
+        // Now trump card returns to hand and phase is PLAYING
         assertEquals(GamePhase.PLAYING, state.phase)
+        assertEquals(10, state.players["p2"]!!.hand.size)
+        assertTrue(trumpCard in state.players["p2"]!!.hand)
     }
 }

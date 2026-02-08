@@ -1,7 +1,7 @@
 # T-051: RuleSet extension for contract selection
 
 - Type: Task
-- Status: Todo
+- Status: Done
 - Feature: F-016
 - Source: R-006
 - Architecture: A-013 (Rule-Based Engine and Action Provider)
