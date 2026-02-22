@@ -176,4 +176,51 @@ class TrickResolutionRuleTest {
         assertEquals(PlayerInstanceId("p3"), playState.fristCardInTrickPlayer)
         assertEquals(5, playState.tricks)
     }
+
+    @Test
+    fun marriageZoneCardGoesToOwnerTrickPileEvenWhenOwnerLosesTrick() {
+        val table = ZonePath("table")
+        val p1 = player("p1", PlayerRole.CHOOSER)
+        val p2 = player("p2", PlayerRole.DEFENSE)
+        val p3 = player("p3", PlayerRole.DEALER)
+
+        val marriageCard = card("c1", "hearts", "Q", p1.marriageZone, 1)
+        val p2Card = card("c2", "hearts", "A", table, 1)
+        val p3Card = card("c3", "clubs", "7", table, 2)
+
+        val state = GameState(
+            id = GameInstanceId("g"),
+            ruleSetId = RuleSetId("marias:three-player:v1"),
+            config = CommonGameConfig(minPlayers = 3, maxPlayers = 3, deckSize = 32),
+            phase = CommonGamePhase.PlayTricks,
+            players = listOf(p1, p2, p3),
+            cards = listOf(marriageCard, p2Card, p3Card),
+            pendingActions = emptyList(),
+            allowedActions = emptyList(),
+            awaiting = null,
+            customState = MariashPlayState(
+                bindingVariant = MariashGameAction.BindingVariants.TRUMP_GAME,
+                trumpSuit = null,
+                fristCardInTrickPlayer = p1.id,
+                tricks = 2
+            ),
+        )
+
+        val nextState = TrickResolutionRule().apply(state)
+        val nextPlayState = nextState.customState as MariashPlayState
+
+        assertEquals(p2.id, nextPlayState.fristCardInTrickPlayer)
+
+        val movedMarriageCard = nextState.cards.first { it.id == marriageCard.id }
+        val movedP2Card = nextState.cards.first { it.id == p2Card.id }
+        val movedP3Card = nextState.cards.first { it.id == p3Card.id }
+
+        assertEquals(p1.trickPileZone, movedMarriageCard.zone)
+        assertEquals(CardExposure.FaceUp, movedMarriageCard.cardExposure)
+
+        assertEquals(p2.trickPileZone, movedP2Card.zone)
+        assertEquals(p2.trickPileZone, movedP3Card.zone)
+        assertEquals(CardExposure.FaceDown, movedP2Card.cardExposure)
+        assertEquals(CardExposure.FaceDown, movedP3Card.cardExposure)
+    }
 }

@@ -238,6 +238,11 @@ object CommonGamePhase {
     data object Finished : GamePhase
 
     /**
+     * Trick play is complete; scoring can be resolved.
+     */
+    data object Scoring : GamePhase
+
+    /**
      * Gme do not start yet
      */
     data object PlayTricks : GamePhase

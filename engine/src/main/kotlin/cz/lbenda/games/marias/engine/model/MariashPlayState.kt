@@ -19,6 +19,11 @@ data class MariashPlayState(
     val tricks: Int = 0,
     val fristCardInTrickPlayer: PlayerInstanceId? = null,
     val turnCount: Int = 0,
+    val pointsByPlayer: Map<PlayerInstanceId, Int> = emptyMap(),
+    val declarerTeamPoints: Int? = null,
+    val defenseTeamPoints: Int? = null,
+    val trumpGameResult: MariashTrumpGameResult? = null,
+    val trumpSevenWinner: MariashTrumpSevenWinner? = null,
     var tableZone: ZonePath = ZonePath("table"),
     var deckZone: ZonePath = ZonePath("table").createSubPath("deck"),
     var talonZone: ZonePath = ZonePath("table").createSubPath("talon"),
@@ -30,6 +35,11 @@ data class MariashPlayState(
         "turnCount" -> turnCount
         "tricks" -> tricks
         "trumpSuit" -> trumpSuit?.value
+        "pointsByPlayer" -> pointsByPlayer.mapKeys { it.key.value }
+        "declarerTeamPoints" -> declarerTeamPoints
+        "defenseTeamPoints" -> defenseTeamPoints
+        "trumpGameResult" -> trumpGameResult?.name
+        "trumpSevenWinner" -> trumpSevenWinner.toPublicValue()
         else -> null
     }
 
@@ -39,7 +49,29 @@ data class MariashPlayState(
         "turnCount" to turnCount,
         "tricks" to tricks,
         "trumpSuit" to trumpSuit?.value,
+        "pointsByPlayer" to pointsByPlayer.mapKeys { it.key.value },
+        "declarerTeamPoints" to declarerTeamPoints,
+        "defenseTeamPoints" to defenseTeamPoints,
+        "trumpGameResult" to trumpGameResult?.name,
+        "trumpSevenWinner" to trumpSevenWinner.toPublicValue(),
     )
 
     override fun getPublicParams(): Map<String, Any?> = allParams()
+}
+
+enum class MariashTrumpGameResult {
+    DECLARER_WIN,
+    DEFENSE_WIN,
+    SPLIT,
+}
+
+sealed interface MariashTrumpSevenWinner {
+    data object Nobody : MariashTrumpSevenWinner
+    data class Player(val playerId: PlayerInstanceId) : MariashTrumpSevenWinner
+}
+
+private fun MariashTrumpSevenWinner?.toPublicValue(): Any? = when (this) {
+    null -> null
+    MariashTrumpSevenWinner.Nobody -> "NOBODY"
+    is MariashTrumpSevenWinner.Player -> playerId.value
 }

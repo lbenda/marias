@@ -38,15 +38,18 @@ class TrickResolutionRule : Rule<GameState> {
         val firstPlayerIdx = players.indexOfFirst { it.id == firstPlayerId }
         val winner = players[(firstPlayerIdx + winningCardIdx) % players.size] as MariashPlayer
 
-        // Table cards → winner's trickPile FaceDown; marriage cards → FaceUp
+        // Table cards → winner's trickPile FaceDown.
+        // Marriage cards stay owned by the announcing player and move FaceUp to that player's trick pile.
         val tableCardIds = state.cards.filter { it.zone == playState.tableZone }.map { it.id }
-        val marriageCardIds = players.filterIsInstance<MariashPlayer>()
-            .flatMap { player -> state.cards.filter { it.zone == player.marriageZone }.map { it.id } }
+        val marriageCardsByOwner = players.filterIsInstance<MariashPlayer>()
+            .associateWith { player -> state.cards.filter { it.zone == player.marriageZone }.map { it.id } }
 
-        val updatedCards = state.cards
+        val cardsAfterTableMove = state.cards
             .moveCardsToZone(winner.trickPileZone, tableCardIds, CardExposure.FaceDown)
-            .moveCardsToZone(winner.trickPileZone, marriageCardIds, CardExposure.FaceUp)
-            .reindexed()
+        val updatedCards = marriageCardsByOwner.entries.fold(cardsAfterTableMove) { cardsAcc, (player, cardIds) ->
+            if (cardIds.isEmpty()) cardsAcc
+            else cardsAcc.moveCardsToZone(player.trickPileZone, cardIds, CardExposure.FaceUp)
+        }.reindexed()
 
         val updatedPlayState = playState.copy(
             fristCardInTrickPlayer = winner.id,
