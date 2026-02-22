@@ -18,16 +18,9 @@ export default function JoinPage() {
         setError(null);
         setLoading(true);
         try {
-            // Get current state to determine next join action ID
-            const state = await apiRequest<EngineGameResponse>(
-                `/engine/games/${gid}/players/${pid}`, "GET"
-            );
-            const existingCount = state.players.length;
-            const actionId = `joinPlayer-${existingCount + 1}`;
-
             await apiRequest<EngineGameResponse>(
                 `/engine/games/${gid}/players/${pid}/actions`, "POST",
-                { actionId, params: { playerId: pid } }
+                { kind: "common:joinToGame", params: { playerId: pid } }
             );
             localStorage.setItem(`playerId:${gid}`, pid);
             nav(`/game/${gid}`);

@@ -140,6 +140,12 @@ fun Route.engineGameRoutes(service: EngineGameService) {
             val gameId = call.parameters["id"]!!
             val playerId = call.parameters["playerId"]!!
             val req = call.receive<EngineActionRequest>()
+
+            // First check if the game even exists to return 404
+            if (service.get(gameId) == null) {
+                return@post call.respond(HttpStatusCode.NotFound, mapOf("error" to "Game not found"))
+            }
+
             val result = service.dispatch(gameId, playerId, req)
             if (result.state == null) {
                 return@post call.respond(HttpStatusCode.BadRequest, mapOf("error" to (result.error ?: "Invalid action")))

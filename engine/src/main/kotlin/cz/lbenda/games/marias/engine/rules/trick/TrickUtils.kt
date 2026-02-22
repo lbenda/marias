@@ -28,8 +28,10 @@ fun allTrickCardsInOrder(state : GameState): List<PlayCard> {
         }
         else
         {
-            result += tableCards[idx]
-            idx++;
+            if (idx < tableCards.size) {
+                result += tableCards[idx]
+                idx++;
+            }
         }
         player = state.players.nextPlayer(player.id)
     } while (player.id != playState.fristCardInTrickPlayer)

@@ -64,7 +64,8 @@ class BindingResponseAcceptFinalRule : Rule<GameState> {
         }
 
         playState = if (playState.bindingVariant == MariashGameAction.BindingVariants.TRUMP_GAME) {
-            playState.copy(trumpSuit = state.cardsInZone(trumpZone)[0].suitId)
+            val trumpCards = state.cardsInZone(trumpZone)
+            playState.copy(trumpSuit = if (trumpCards.isNotEmpty()) trumpCards[0].suitId else null)
         } else {
             playState.copy(trumpSuit = null)
         }

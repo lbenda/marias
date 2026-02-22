@@ -18,15 +18,12 @@ class JoinPlayerRule : Rule<GameState> {
         val players = state.players.toMutableList()
         for (pendingAction in state.pendingActions.filterIsInstance<CommonGameAction.JoinPlayer>())
         {
-            if (pendingAction.player == null)
+            if (pendingAction.player == null || players.any { it.id == pendingAction.player!!.id })
             {
                 continue;
             }
-            players += MariashPlayer(id = pendingAction.player.id,
+            players += MariashPlayer(id = pendingAction.player!!.id,
                 if (players.size == 0) PlayerRole.CUTTER else if (players.size == 1) PlayerRole.DEALER else PlayerRole.CHOOSER,
-                ZonePath(pendingAction.player.id.value),
-                ZonePath(pendingAction.player.id.value).createSubPath("hand"),
-                ZonePath(pendingAction.player.id.value).createSubPath("trickPile"),
             )
         }
         return state.copy(players = players,

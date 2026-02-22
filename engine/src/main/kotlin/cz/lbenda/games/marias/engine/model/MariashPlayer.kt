@@ -12,7 +12,7 @@ data class MariashPlayer(
     val playerRole : PlayerRole,
     val path : ZonePath = ZonePath(id.value),
     val handZone : ZonePath = ZonePath(id.value).createSubPath("hand"),
-    val trickPileZone : ZonePath = ZonePath(id.value).createSubPath("trackPile"),
+    val trickPileZone : ZonePath = ZonePath(id.value).createSubPath("trickPile"),
     val marriageZone : ZonePath = ZonePath("table").createSubPath(id.value),
 ) : Player
 

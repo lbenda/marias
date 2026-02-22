@@ -69,7 +69,7 @@ class SetupRulesTest {
 
         assertEquals(3, newState.players.size)
         val roles = newState.players.map { (it as MariashPlayer).playerRole }
-        assertEquals(listOf(PlayerRole.CUTTER, PlayerRole.CHOOSER, PlayerRole.DEALER), roles)
+        assertEquals(listOf(PlayerRole.CUTTER, PlayerRole.DEALER, PlayerRole.CHOOSER), roles)
         assertEquals(CommonGamePhase.NotStarted, newState.phase)
         assertTrue(newState.pendingActions.isEmpty())
     }
@@ -88,10 +88,10 @@ class SetupRulesTest {
 
         val newState = CreateZonesRule().apply(state)
 
-        assertEquals(9, newState.zones.size)
-        assertNotNull(newState.zones.find { it.path == ZonePath("deck") })
-        assertNotNull(newState.zones.find { it.path == ZonePath("trump") })
-        assertNotNull(newState.zones.find { it.path == ZonePath("talon") })
+        assertEquals(players.size * 3 + 4, newState.zones.size)
+        assertNotNull(newState.zones.find { it.path == ZonePath("table").createSubPath("deck") })
+        assertNotNull(newState.zones.find { it.path == ZonePath("table").createSubPath("trump") })
+        assertNotNull(newState.zones.find { it.path == ZonePath("table").createSubPath("talon") })
 
         players.forEach { p ->
             val playerPath = ZonePath(p.id.value)
@@ -122,7 +122,7 @@ class SetupRulesTest {
         val newState = CreateDeckRule().apply(state)
 
         assertEquals(32, newState.cards.size)
-        assertTrue(newState.cards.all { it.zone == ZonePath("deck") })
+        assertTrue(newState.cards.all { it.zone == ZonePath("table").createSubPath("deck") })
         assertEquals((1..32).toList(), newState.cards.map { it.index })
     }
 

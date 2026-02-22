@@ -18,6 +18,11 @@ export default function GamePage() {
     const [activePlayerId, setActivePlayerId] = useState<string | null>(null);
     const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
     const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
+    const [joinPlayerId, setJoinPlayerId] = useState("");
+    const [joining, setJoining] = useState(false);
+    const [autoSwitch, setAutoSwitch] = useState<boolean>(() => {
+        return localStorage.getItem("autoSwitch") === "true";
+    });
 
     // Real-time transport
     const { state: transportState, connectionStatus } = useTransport(gameId ?? null, activePlayerId);
@@ -84,6 +89,39 @@ export default function GamePage() {
         setError(null);
         if (gameId) localStorage.setItem(`playerId:${gameId}`, newPlayerId);
     };
+
+    const handleJoin = async () => {
+        const pid = joinPlayerId.trim();
+        if (!gameId || !pid) return;
+        setError(null);
+        setJoining(true);
+        try {
+            const resp = await apiRequest<EngineGameResponse>(
+                `/engine/games/${gameId}/players/${pid}/actions`, "POST",
+                { kind: "common:joinToGame", params: { playerId: pid } }
+            );
+            setGame(resp);
+            setActivePlayerId(pid);
+            setJoinPlayerId("");
+            localStorage.setItem(`playerId:${gameId}`, pid);
+        } catch (e: unknown) {
+            setError(e instanceof Error ? e.message : String(e));
+        } finally {
+            setJoining(false);
+        }
+    };
+
+    useEffect(() => {
+        localStorage.setItem("autoSwitch", String(autoSwitch));
+    }, [autoSwitch]);
+
+    // Auto-switch logic
+    useEffect(() => {
+        if (autoSwitch && game?.awaiting?.playerId && game.awaiting.playerId !== activePlayerId) {
+            setActivePlayerId(game.awaiting.playerId);
+            localStorage.setItem(`playerId:${gameId}`, game.awaiting.playerId);
+        }
+    }, [autoSwitch, game?.awaiting?.playerId, activePlayerId, gameId]);
 
     // Cards in the active player's hand zone, sorted by index
     const handCards = useMemo<EngineCardDto[]>(() => {
@@ -204,27 +242,61 @@ export default function GamePage() {
                 <ConnectionIndicator status={connectionStatus} />
             </div>
 
-            {/* Player selector */}
-            {game.players.length > 0 && (
-                <div style={{ marginBottom: 16, padding: 12, background: "#e8f4fd", borderRadius: 8, border: "1px solid #b8daff" }}>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <strong>Playing as:</strong>
-                        <select
-                            value={playerId ?? ""}
-                            onChange={(e) => handlePlayerChange(e.target.value)}
-                            style={{ padding: "4px 8px", fontSize: 14, borderRadius: 4, border: "1px solid #ccc" }}
-                        >
-                            {!playerId && <option value="">Select player...</option>}
-                            {game.players.map(p => (
-                                <option key={p.id} value={p.id}>
-                                    {p.id} {p.role ? `[${p.role}]` : ""}
-                                    {p.id === defaultPlayerId ? " (you)" : ""}
-                                </option>
-                            ))}
-                        </select>
+            {/* Player selector and Join */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginBottom: 16, alignItems: "flex-end" }}>
+                <div style={{ padding: 12, background: "#f8f9fa", borderRadius: 8, border: "1px solid #dee2e6", flex: "0 0 auto", display: "flex", alignItems: "center" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 14 }}>
+                        <input
+                            type="checkbox"
+                            checked={autoSwitch}
+                            onChange={(e) => setAutoSwitch(e.target.checked)}
+                        />
+                        <strong>Auto-switch to active player</strong>
                     </label>
                 </div>
-            )}
+
+                {game.players.length > 0 && (
+                    <div style={{ padding: 12, background: "#e8f4fd", borderRadius: 8, border: "1px solid #b8daff", flex: "1 0 auto" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <strong>Playing as:</strong>
+                            <select
+                                value={playerId ?? ""}
+                                onChange={(e) => handlePlayerChange(e.target.value)}
+                                style={{ padding: "4px 8px", fontSize: 14, borderRadius: 4, border: "1px solid #ccc" }}
+                            >
+                                {!playerId && <option value="">Select player...</option>}
+                                {game.players.map(p => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.id} {p.role ? `[${p.role}]` : ""}
+                                        {p.id === defaultPlayerId ? " (you)" : ""}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+                )}
+
+                {game.phase === "WaitForPlayerToJoin" && (
+                    <div style={{ padding: 12, background: "#fff3cd", borderRadius: 8, border: "1px solid #ffeeba", flex: "1 0 auto" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <strong>Join as:</strong>
+                            <input
+                                value={joinPlayerId}
+                                onChange={(e) => setJoinPlayerId(e.target.value)}
+                                placeholder="p2, p3..."
+                                style={{ padding: "4px 8px", fontSize: 14, borderRadius: 4, border: "1px solid #ccc", width: 80 }}
+                            />
+                            <button
+                                onClick={handleJoin}
+                                disabled={joining || !joinPlayerId.trim()}
+                                style={{ padding: "4px 12px", cursor: "pointer" }}
+                            >
+                                {joining ? "..." : "Join"}
+                            </button>
+                        </label>
+                    </div>
+                )}
+            </div>
 
             {/* Game state info */}
             <div style={{ marginBottom: 16, padding: 12, background: "#f5f5f5", borderRadius: 8 }}>
