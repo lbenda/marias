@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { TransportClient, type ConnectionState, type TransportOptions } from "../api/transport";
-import type { GameResponse } from "../types";
+import type { EngineGameResponse } from "../types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
 
 interface UseTransportResult {
-    state: GameResponse | null;
+    state: EngineGameResponse | null;
     connectionStatus: ConnectionState;
     error: Error | null;
 }
@@ -18,12 +18,12 @@ export function useTransport(
     playerId?: string | null,
     options?: Partial<TransportOptions>
 ): UseTransportResult {
-    const [state, setState] = useState<GameResponse | null>(null);
+    const [state, setState] = useState<EngineGameResponse | null>(null);
     const [connectionStatus, setConnectionStatus] = useState<ConnectionState>("disconnected");
     const [error, setError] = useState<Error | null>(null);
     const clientRef = useRef<TransportClient | null>(null);
 
-    const handleStateChange = useCallback((newState: GameResponse) => {
+    const handleStateChange = useCallback((newState: EngineGameResponse) => {
         setState(newState);
         setError(null);
     }, []);

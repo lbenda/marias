@@ -1,0 +1,102 @@
+package cz.lbenda.games.marias.engine.rules.binding
+
+import cz.lbenda.games.engine.model.AwaitingForPlayer
+import cz.lbenda.games.engine.model.CardExposure
+import cz.lbenda.games.engine.model.CommonGamePhase
+import cz.lbenda.games.engine.model.GameActionInstanceId
+import cz.lbenda.games.engine.model.GameState
+import cz.lbenda.games.engine.model.nextPlayer
+import cz.lbenda.games.engine.rules.Rule
+import cz.lbenda.games.engine.rules.Trigger
+import cz.lbenda.games.marias.engine.action.MariashGameAction
+import cz.lbenda.games.marias.engine.action.MariashGameActionKinds
+import cz.lbenda.games.marias.engine.model.MariashPlayState
+import cz.lbenda.games.marias.engine.model.MariashPlayer
+import cz.lbenda.games.marias.engine.model.PlayerRole
+
+/**
+ * Fires when a player responds ACCEPT and the next player in order is the chooser —
+ * all non-chooser players have accepted, so binding is complete.
+ *
+ * Assigns roles:
+ * - responder → DEFENSE
+ * - player before responder → DEFENSE
+ * - player before-before responder → DECLARER
+ *
+ * Reveals the trump card to all if the binding variant is TRUMP_GAME.
+ * Generates a Doubling action for the player next to DECLARER.
+ */
+class BindingResponseAcceptFinalRule : Rule<GameState> {
+    override val trigger: Trigger = Trigger.Phase(CommonGamePhase.Binding)
+
+    override fun canApply(state: GameState): Boolean {
+        val action = pendingAccept(state) ?: return false
+        return isNextPlayerChooser(state, action)
+    }
+
+    override fun apply(state: GameState): GameState {
+        val action = pendingAccept(state)!!
+        val size = state.players.size
+        val responderIdx = state.players.indexOfFirst { it.id == action.playerId }
+
+        val defenseIdx1 = responderIdx
+        val defenseIdx2 = (responderIdx - 1 + size) % size
+        val declarerIdx = (responderIdx - 2 + size) % size
+
+        val updatedPlayers = state.players.mapIndexed { idx, player ->
+            player as MariashPlayer
+            when (idx) {
+                defenseIdx1, defenseIdx2 -> player.copy(playerRole = PlayerRole.DEFENSE)
+                declarerIdx -> player.copy(playerRole = PlayerRole.DECLARER)
+                else -> player
+            }
+        }
+
+        var playState = state.customState as? MariashPlayState ?: MariashPlayState()
+        val trumpZone = playState.trumpZone
+        val updatedCards = if (playState.bindingVariant == MariashGameAction.BindingVariants.TRUMP_GAME) {
+            state.cards.map { card ->
+                if (card.zone == trumpZone) card.copy(cardExposure = CardExposure.FaceUp)
+                else card
+            }
+        } else {
+            state.cards
+        }
+
+        playState = if (playState.bindingVariant == MariashGameAction.BindingVariants.TRUMP_GAME) {
+            playState.copy(trumpSuit = state.cardsInZone(trumpZone)[0].suitId)
+        } else {
+            playState.copy(trumpSuit = null)
+        }
+
+        val nextAfterDeclarer = updatedPlayers[(declarerIdx + 1) % size]
+        val doublingAction = MariashGameAction.Doubling(
+            id = GameActionInstanceId("doubling"),
+            playerId = nextAfterDeclarer.id,
+            variant = null,
+            availableVariants = listOf(
+                MariashGameAction.DoublingVariants.PASS,
+                MariashGameAction.DoublingVariants.DOUBLE,
+            ),
+        )
+
+        return state.copy(
+            players = updatedPlayers,
+            cards = updatedCards,
+            pendingActions = emptyList(),
+            allowedActions = listOf(doublingAction),
+            customState = playState,
+            awaiting = AwaitingForPlayer(nextAfterDeclarer.id, MariashGameActionKinds.Doubling),
+        )
+    }
+}
+
+private fun pendingAccept(state: GameState): MariashGameAction.BindingResponse? =
+    state.pendingActions
+        .filterIsInstance<MariashGameAction.BindingResponse>()
+        .firstOrNull { it.variant == MariashGameAction.BindingResponseVariants.ACCEPT }
+
+private fun isNextPlayerChooser(state: GameState, action: MariashGameAction.BindingResponse): Boolean {
+    val next = state.players.nextPlayer(action.playerId) as MariashPlayer
+    return next.playerRole == PlayerRole.CHOOSER
+}

@@ -5,7 +5,7 @@
 - Feature: F-016
 - Source: R-006
 - Architecture: A-013 (Rule-Based Engine and Action Provider)
-- Depends on: T-051
+- Depends on: T-056
 
 ## Goal
 
@@ -24,10 +24,10 @@ Design and implement immutable metadata structures for the Contract Selection ph
 - Integration with polymorphic `GameState.metadata` field
 
 **OUT:**
-- RuleSet logic (covered in T-051)
+- RuleSet logic (covered in T-056)
 - Server API (covered in T-053)
 - UI components (covered in T-054)
-- Actual reduction logic (in T-051's `RuleSet.reduce()`)
+- Actual reduction logic (in T-056's `RuleSet.reduce()`)
 
 ## Objective
 
@@ -160,5 +160,5 @@ Ensure metadata integrates cleanly with A-013 universal state model:
 - F-016: Contract Selection and Doubling
 - R-006: Contract (Commitments)
 - A-013: Rule-Based Engine and Action Provider
-- T-051: RuleSet extension for contract selection (prerequisite)
+- T-056: RuleSet extension for contract selection (prerequisite)
 - T-053: Server API for contract selection (next)

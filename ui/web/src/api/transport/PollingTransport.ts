@@ -1,4 +1,4 @@
-import type { GameResponse } from "../../types";
+import type { EngineGameResponse } from "../../types";
 
 export class PollingTransport {
     private version: number | null = null;
@@ -11,15 +11,15 @@ export class PollingTransport {
      * @param gameId Game ID to poll
      * @param longPoll Whether to use long polling (with Prefer header)
      * @param timeout Long poll timeout in seconds
-     * @param playerId Optional player ID to get possible actions
+     * @param playerId Player ID to get possible actions and filter visibility
      * @returns Game state if changed, null if no changes (304)
      */
     async poll(
         gameId: string,
         longPoll: boolean = false,
         timeout: number = 30,
-        playerId?: string | null
-    ): Promise<GameResponse | null> {
+        playerId: string
+    ): Promise<EngineGameResponse | null> {
         const headers: Record<string, string> = {
             "Cache-Control": "no-cache",
         };
@@ -35,9 +35,8 @@ export class PollingTransport {
         this.abortController = new AbortController();
 
         try {
-            const query = playerId ? `?playerId=${playerId}` : "";
             const response = await fetch(
-                `${this.baseUrl}/games/${gameId}/events${query}`,
+                `${this.baseUrl}/engine/games/${gameId}/players/${playerId}/events`,
                 {
                     headers,
                     signal: this.abortController.signal,
@@ -56,8 +55,14 @@ export class PollingTransport {
                 throw new Error(`HTTP ${response.status}`);
             }
 
-            const state = await response.json() as GameResponse;
-            this.version = state.version;
+            const state = await response.json() as EngineGameResponse;
+            // Track version from ETag header (format: "v123" or v123)
+            const etag = response.headers.get("ETag") ?? response.headers.get("etag");
+            if (etag) {
+                const cleaned = etag.replace(/^"|"$/g, "").replace(/^v/, "");
+                const n = parseInt(cleaned, 10);
+                if (!isNaN(n)) this.version = n;
+            }
             return state;
         } finally {
             this.abortController = null;

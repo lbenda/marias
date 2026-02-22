@@ -252,3 +252,100 @@ Prefer: wait=30
 # Points: 7,8,9=0  J=2  Q=3  K=4  10=10  A=11
 # Two-phase dealing: deal with twoPhase=true (default) pauses after chooser gets 7 cards
 # Real-time updates: GET /games/{id}/events (polling) or ws://host/games/{id}/ws (WebSocket)
+
+### ===========================================
+### Engine v2 (Generic Rule Engine) API
+### ===========================================
+
+### Create a new engine game (optionally auto-join players)
+POST http://localhost:8080/engine/games
+Content-Type: application/json
+
+{
+  "ruleSetId": "marias:three-player:v1",
+  "gameSeed": 1234,
+  "players": [
+    {"id": "p1"}
+  ],
+  "viewPlayerId": "p1"
+}
+
+> {% client.global.set("engineGameId", response.body.id); %}
+
+### Join player 2
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p2/actions
+Content-Type: application/json
+
+{
+  "actionId": "joinPlayer-2",
+  "params": {
+    "playerId": "p2"
+  }
+}
+
+### Join player 3
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p3/actions
+Content-Type: application/json
+
+{
+  "actionId": "joinPlayer-3",
+  "params": {
+    "playerId": "p3"
+  }
+}
+
+### Cut the deck
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p3/actions
+Content-Type: application/json
+
+{
+  "actionId": "cutTheDeck",
+  "params": {
+    "variant": "OVER_MIDDLE"
+  }
+}
+
+### Get engine game state (masked by player p1 visibility)
+GET http://localhost:8080/engine/games/{{engineGameId}}/players/p1
+
+### Get engine game state (masked by player p2 visibility)
+GET http://localhost:8080/engine/games/{{engineGameId}}/players/p2
+
+###
+GET http://localhost:8080/engine/games/2fb8bc36-1913-4574-a59b-367b70664812/players/p2
+
+### Get engine game state (masked by player p3 visibility)
+GET http://localhost:8080/engine/games/{{engineGameId}}/players/p3
+
+### Choose the trump
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p2/actions
+Content-Type: application/json
+
+{
+  "actionId": "trump-selection",
+  "params": {
+    "cardIds": ["7♠"]
+  }
+}
+
+### Choose the talon
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p2/actions
+Content-Type: application/json
+
+{
+  "actionId": "talon-selection",
+  "params": {
+    "cardIds": ["7♦", "K♦"]
+  }
+}
+
+### Execute action by kind + params (generic)
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p2/actions
+Content-Type: application/json
+
+{
+  "kind": "mariash:binding",
+  "params": {
+    "variant": "TRUMP_GAME"
+  }
+}

@@ -22,13 +22,12 @@ export class WebSocketTransport {
     /**
      * Connect to WebSocket endpoint.
      * @param gameId Game ID to connect to
-     * @param playerId Optional player ID to get possible actions
+     * @param playerId Player ID to get possible actions and filter visibility
      * @returns Promise that resolves when connected
      */
-    connect(gameId: string, playerId?: string | null): Promise<void> {
+    connect(gameId: string, playerId: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            const query = playerId ? `?playerId=${playerId}` : "";
-            const wsUrl = `${this.baseUrl}/games/${gameId}/ws${query}`;
+            const wsUrl = `${this.baseUrl}/engine/games/${gameId}/players/${playerId}/ws`;
 
             try {
                 this.ws = new WebSocket(wsUrl);

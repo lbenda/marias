@@ -54,7 +54,7 @@ The phase allows the declarer to announce contract commitments (Game, Seven, Hun
 
 ## Related Tasks
 
-- T-051: Engine support for contract selection and doubling
+- T-056: Engine support for contract selection and doubling
 - T-052: Contract and doubling state management
 - T-053: Server API for contract selection phase
 - T-054: Web UI for contract selection and doubling

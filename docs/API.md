@@ -10,6 +10,10 @@ http://localhost:8080
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/health` | Health check |
+| POST | `/engine/games` | Create game (engine v2) |
+| GET | `/engine/games/{id}` | Get engine game state (masked by player visibility) |
+| POST | `/engine/games/{id}/actions` | Dispatch engine action (generic) |
+| DELETE | `/engine/games/{id}` | Delete engine game |
 | POST | `/games` | Create game |
 | GET | `/games` | List games |
 | GET | `/games/{id}` | Get game state (optional `?playerId={id}` for possible actions) |
@@ -40,6 +44,77 @@ The chooser can then:
 ```
 DEALING (Phase A) → [chooser has 7 cards] → WAITING_FOR_TRUMP → [chooser decision] → DEALING (Phase B) → ...
 ```
+
+## Engine v2 (Generic Rule Engine)
+
+This API exposes the new rule engine (`cz.lbenda.games.engine.model.GameState`) and is designed to be ruleset-agnostic.
+All actions are represented generically, and clients should rely on `allowedActions` from the state to drive UI.
+
+### Create Engine Game
+
+```http
+POST /engine/games
+Content-Type: application/json
+
+{
+  "ruleSetId": "marias:three-player:v1",
+  "gameSeed": 1234,
+  "players": [
+    {"id": "p1"}
+  ],
+  "viewPlayerId": "p1"
+}
+```
+
+Response: `EngineGameResponse` with masked cards based on `viewPlayerId`.
+The `players` array seeds `expectedPlayers` in the game state. Only the first id is auto-joined on create.
+
+### Get Engine Game State
+
+```http
+GET /engine/games/{id}?playerId={playerId}
+```
+
+Cards are masked by visibility:
+- If the player can see the card (`FaceUp` or `RevealedTo`), full card info is included.
+- Otherwise only `backSuitId` is returned; suit/rank are null.
+
+### Dispatch Engine Action
+
+Use `allowedActions` as the source of truth. Prefer `actionId` to avoid client-side action construction.
+
+```http
+POST /engine/games/{id}/actions
+Content-Type: application/json
+
+{"actionId": "cut-MIDDLE", "playerId": "p3"}
+```
+
+Generic action construction is supported for common actions:
+
+```http
+POST /engine/games/{id}/actions
+Content-Type: application/json
+
+{
+  "kind": "mariash:binding",
+  "playerId": "p2",
+  "variant": "TRUMP_GAME"
+}
+```
+
+### EngineGameResponse Shape
+
+Key fields:
+- `players`, `zones`, `cards`, `pendingActions`, `allowedActions`, `awaiting`
+- `allowedActions` is filtered to the requesting player (`playerId`)
+- `cards` are masked per visibility
+
+### Engine Action Fields
+
+`EngineActionRequest` accepts:
+- `actionId` (preferred)
+- `kind`, `playerId`, `variant`, `cardIds`, `zone`, `toZone`, `displayName`
 
 ## Create Game
 

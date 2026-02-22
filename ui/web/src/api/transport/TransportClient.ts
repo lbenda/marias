@@ -1,4 +1,3 @@
-import type { GameResponse } from "../../types";
 import { PollingTransport } from "./PollingTransport";
 import { WebSocketTransport } from "./WebSocketTransport";
 import type { ConnectionState, TransportOptions, WebSocketMessage } from "./types";
@@ -85,7 +84,7 @@ export class TransportClient {
     }
 
     private async connectWebSocket(): Promise<void> {
-        if (!this.gameId) throw new Error("No game ID");
+        if (!this.gameId || !this.playerId) throw new Error("No game ID or player ID");
 
         this.wsTransport = new WebSocketTransport(this.baseUrl);
 
@@ -110,23 +109,23 @@ export class TransportClient {
             }
         });
 
-        await this.wsTransport.connect(this.gameId, this.playerId);
+        await this.wsTransport.connect(this.gameId, this.playerId!);
         this.reconnectAttempts = 0;
         this.setConnectionState("connected-websocket");
     }
 
     private startPolling(tryLongPoll: boolean): void {
-        if (this.isDestroyed || !this.gameId) return;
+        if (this.isDestroyed || !this.gameId || !this.playerId) return;
 
         const poll = async () => {
-            if (this.isDestroyed || !this.gameId) return;
+            if (this.isDestroyed || !this.gameId || !this.playerId) return;
 
             try {
                 const state = await this.pollingTransport.poll(
                     this.gameId,
                     tryLongPoll,
                     this.options.longPollTimeout,
-                    this.playerId
+                    this.playerId!
                 );
 
                 if (state) {

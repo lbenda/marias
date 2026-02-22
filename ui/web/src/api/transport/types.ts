@@ -1,4 +1,4 @@
-import type { GameResponse, GameAction } from "../../types";
+import type { EngineGameResponse } from "../../types";
 
 export type ConnectionState =
     | "disconnected"
@@ -13,7 +13,7 @@ export interface TransportOptions {
     longPollTimeout?: number;       // default: 30 seconds
     shortPollInterval?: number;     // default: 2 seconds
     maxRetries?: number;            // default: 3
-    onStateChange?: (state: GameResponse) => void;
+    onStateChange?: (state: EngineGameResponse) => void;
     onConnectionChange?: (status: ConnectionState) => void;
     onError?: (error: Error) => void;
 }
@@ -21,7 +21,7 @@ export interface TransportOptions {
 export interface WebSocketMessage {
     type: "state" | "error";
     version?: number;
-    data?: GameResponse;
+    data?: EngineGameResponse;
     message?: string;
 }
 

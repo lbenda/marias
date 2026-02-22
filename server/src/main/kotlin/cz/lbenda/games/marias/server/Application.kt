@@ -1,10 +1,9 @@
 package cz.lbenda.games.marias.server
 
 import cz.lbenda.games.marias.server.event.InMemoryEventBus
-import cz.lbenda.games.marias.server.routes.eventRoutes
-import cz.lbenda.games.marias.server.routes.gameRoutes
-import cz.lbenda.games.marias.server.routes.webSocketRoutes
-import cz.lbenda.games.marias.server.service.GameService
+import cz.lbenda.games.marias.server.routes.engineGameRoutes
+import cz.lbenda.games.marias.server.service.EngineGameService
+import cz.lbenda.games.engine.model.GameState as EngineGameState
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -67,16 +66,14 @@ fun Application.module() {
         masking = false
     }
 
-    val eventBus = InMemoryEventBus()
-    val gameService = GameService(eventBus)
+    val eventBus = InMemoryEventBus<EngineGameState> { it.version }
+    val engineGameService = EngineGameService(eventBus)
 
     routing {
         get("/health") {
             call.respond(mapOf("status" to "ok"))
         }
 
-        webSocketRoutes(gameService)  // WebSocket must be registered first
-        gameRoutes(gameService)
-        eventRoutes(gameService)
+        engineGameRoutes(engineGameService)
     }
 }

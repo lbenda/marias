@@ -1,0 +1,54 @@
+import React from "react";
+import type { EngineCardDto } from "../types";
+
+export const SUIT_SYMBOLS: Record<string, string> = {
+    spades: "♠",
+    clubs: "♣",
+    diamonds: "♦",
+    hearts: "♥",
+};
+
+export function suitColor(suitId: string): string {
+    return suitId === "hearts" || suitId === "diamonds" ? "crimson" : "black";
+}
+
+export function cardLabel(card: EngineCardDto): string {
+    if (!card.suitId || !card.rankId) return "?";
+    return `${card.rankId}${SUIT_SYMBOLS[card.suitId] ?? card.suitId}`;
+}
+
+export type CardViewProps = {
+    card: EngineCardDto;
+    onClick?: () => void;
+    selected?: boolean;
+    highlight?: boolean;
+};
+
+export function CardView({ card, onClick, selected, highlight }: CardViewProps) {
+    const faceDown = !card.suitId;
+    return (
+        <div
+            onClick={onClick}
+            style={{
+                width: 56,
+                height: 80,
+                border: selected ? "3px solid gold" : highlight ? "2px solid blue" : "1px solid #ccc",
+                borderRadius: 8,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 18,
+                fontWeight: "bold",
+                color: faceDown ? "#666" : (card.suitId ? suitColor(card.suitId) : "#666"),
+                background: faceDown ? "linear-gradient(135deg, #4a5568 25%, #2d3748 75%)" : "white",
+                userSelect: "none",
+                cursor: onClick ? "pointer" : "default",
+                boxShadow: selected ? "0 0 8px gold" : "none",
+                transition: "all 0.2s",
+            }}
+            title={faceDown ? "Face down" : `${card.rankId} of ${card.suitId}`}
+        >
+            {faceDown ? "🂠" : cardLabel(card)}
+        </div>
+    );
+}

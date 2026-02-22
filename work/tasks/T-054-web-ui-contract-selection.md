@@ -30,7 +30,7 @@ Implement a thin, data-driven UI for the Contract Selection phase that renders a
 - Client-side validation (server provides only valid actions)
 - Game rule logic (all in engine, accessed via `possibleActions`)
 - Server API implementation (covered in T-053)
-- Engine logic (covered in T-051)
+- Engine logic (covered in T-056)
 
 ## Objective
 
