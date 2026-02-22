@@ -37,14 +37,22 @@ class DoublingPassRule : Rule<GameState> {
         return when {
             // if it's first defense after declare, then next defense get same Doubeling avalible action
             player.playerRole == PlayerRole.DEFENSE && nextPlayer.playerRole == PlayerRole.DEFENSE -> {
+                val availableVariants = if (action.availableVariants.size > 1) {
+                    listOf(
+                        MariashGameAction.DoublingVariants.PASS,
+                        action.availableVariants[1]
+                    )
+                } else {
+                    listOf(
+                        MariashGameAction.DoublingVariants.PASS,
+                        MariashGameAction.DoublingVariants.DOUBLE
+                    )
+                }
                 val doublingAction = MariashGameAction.Doubling(
                     id = GameActionInstanceId("doubling"),
                     playerId = nextPlayer.id,
                     variant = null,
-                    availableVariants = listOf(
-                        MariashGameAction.DoublingVariants.PASS,
-                        action.availableVariants[1]
-                    )
+                    availableVariants = availableVariants
                 )
                 state.copy(
                     pendingActions = emptyList(),

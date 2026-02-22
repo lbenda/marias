@@ -302,6 +302,7 @@ export default function GamePage() {
             <div style={{ marginBottom: 16, padding: 12, background: "#f5f5f5", borderRadius: 8 }}>
                 <div><strong>Phase:</strong> {game.phase}</div>
                 <div><strong>Rule set:</strong> {game.ruleSetId}</div>
+                <div><strong>Seed:</strong> {game.gameSeed}</div>
                 <div><strong>Players:</strong> {game.players.map(p => `${p.id}${p.role ? ` (${p.role})` : ""}`).join(", ") || "none"}</div>
                 {awaiting && (
                     <div style={{ marginTop: 4 }}>
@@ -319,6 +320,7 @@ export default function GamePage() {
             {/* Game table: current trick at top, shared zones (trump, talon, deck) at bottom */}
             <GameTable
                 game={game}
+                activePlayerId={playerId}
                 availableCardIds={availableCardIds}
                 selectedCardIds={selectedCardIds}
                 onCardClick={handleCardClick}

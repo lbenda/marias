@@ -50,7 +50,6 @@ class TrickResolutionRule : Rule<GameState> {
 
         val updatedPlayState = playState.copy(
             fristCardInTrickPlayer = winner.id,
-            tricks = playState.tricks + 1
         )
 
         return state.copy(

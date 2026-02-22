@@ -52,7 +52,8 @@ class GameTrickPlayRule : Rule<GameState> {
 
         val updatedCards = state.cards.moveCardsToZone(targetZone, pendingMove.cardIds, CardExposure.FaceUp)
 
-        val trickCards = allTrickCardsInOrder(state)
+        val updatedState = state.copy(cards = updatedCards)
+        val trickCards = allTrickCardsInOrder(updatedState)
         val trickSuit = trickCards.firstOrNull()?.suitId
         val trumpSuit = playState.trumpSuit
 

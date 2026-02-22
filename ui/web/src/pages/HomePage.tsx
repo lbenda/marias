@@ -6,6 +6,7 @@ import type { EngineGameResponse } from "../types";
 export default function HomePage() {
     const nav = useNavigate();
     const [playerId, setPlayerId] = useState("p1");
+    const [gameSeed, setGameSeed] = useState(() => String(Math.floor(Math.random() * 100000)));
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -15,12 +16,22 @@ export default function HomePage() {
             setError("Player ID is required");
             return;
         }
+        const seedRaw = gameSeed.trim();
+        if (!seedRaw) {
+            setError("Game seed is required");
+            return;
+        }
+        const seedValue = Number(seedRaw);
+        if (!Number.isFinite(seedValue) || !Number.isInteger(seedValue)) {
+            setError("Game seed must be an integer");
+            return;
+        }
         setError(null);
         setLoading(true);
         try {
             const resp = await apiRequest<EngineGameResponse>("/engine/games", "POST", {
                 ruleSetId: "marias:three-player:v1",
-                gameSeed: Math.floor(Math.random() * 100000),
+                gameSeed: seedValue,
                 players: [{ id }],
                 viewPlayerId: id,
             });
@@ -44,6 +55,17 @@ export default function HomePage() {
                         onChange={(e) => setPlayerId(e.target.value)}
                         style={{ width: "100%" }}
                         placeholder="e.g. p1"
+                    />
+                </label>
+                <label>
+                    Game seed
+                    <input
+                        type="number"
+                        inputMode="numeric"
+                        value={gameSeed}
+                        onChange={(e) => setGameSeed(e.target.value)}
+                        style={{ width: "100%" }}
+                        placeholder="e.g. 12345"
                     />
                 </label>
                 <button onClick={onCreate} disabled={loading}>

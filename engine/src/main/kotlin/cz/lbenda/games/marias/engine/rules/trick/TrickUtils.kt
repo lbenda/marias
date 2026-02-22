@@ -16,11 +16,13 @@ import cz.lbenda.games.marias.engine.model.MariashPlayer
  */
 fun allTrickCardsInOrder(state : GameState): List<PlayCard> {
     val playState = state.customState as MariashPlayState
-    val tableCards = state.cardsInZone(playState.tableZone)
+    val firstPlayerId = playState.fristCardInTrickPlayer ?: return emptyList()
+    val tableCards = state.cardsInZone(playState.tableZone).sortedBy { it.index }
     val result = mutableListOf<PlayCard>()
-    var player = state.players.find { it.id == playState.fristCardInTrickPlayer }
+    var player = state.players.find { it.id == firstPlayerId }
     var idx = 0;
     do {
+        if (player == null) break
         val marriageCards = state.cardsInZone((player as MariashPlayer).marriageZone)
         if (marriageCards.isNotEmpty())
         {

@@ -74,7 +74,7 @@ class TrickResolutionRuleTest {
         val nextState = rule.apply(state)
         
         val playState = nextState.customState as MariashPlayState
-        assertEquals(2, playState.tricks)
+        assertEquals(1, playState.tricks)
         // Winner is p3 (firstPlayerIdx=0 (p1), winningCardIdx=2 (c3) -> (0+2)%3 = 2 -> p3)
         assertEquals(PlayerInstanceId("p3"), playState.fristCardInTrickPlayer)
         
@@ -174,6 +174,6 @@ class TrickResolutionRuleTest {
         val playState = nextState.customState as MariashPlayState
         // p3 wins (index 2 in tableCards)
         assertEquals(PlayerInstanceId("p3"), playState.fristCardInTrickPlayer)
-        assertEquals(6, playState.tricks)
+        assertEquals(5, playState.tricks)
     }
 }

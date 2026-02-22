@@ -100,11 +100,15 @@ class MariasGameScenario(
 
     private fun makeTrigger(state: GameState): Trigger {
         val awaitingPrompt = (state.awaiting as? AwaitingForPlayer)?.prompt
-        if (state.pendingActions.isEmpty() &&
-            (awaitingPrompt == CommonGameActionKinds.ShuffleDeck ||
-                awaitingPrompt == MariashGameActionKinds.TrumpSelection)
-        ) {
-            return Trigger.ActionKind(awaitingPrompt)
+        if (state.pendingActions.isEmpty()) {
+            if (awaitingPrompt == CommonGameActionKinds.ShuffleDeck ||
+                awaitingPrompt == MariashGameActionKinds.TrumpSelection
+            ) {
+                return Trigger.ActionKind(awaitingPrompt)
+            }
+            if (state.phase == CommonGamePhase.PlayTricks && state.cardsInZone(ZonePath("table")).size == 3) {
+                return Trigger.Phase(state.phase)
+            }
         }
         return Trigger.Phase(state.phase)
     }
@@ -464,19 +468,7 @@ class MariasGameScenario(
         PLAY_TRICKS,
     }
 
-    /**
-     * Fast-forward the game from initial state to the requested [toPhase].
-     *
-     * Uses configurable strategies for each decision point.
-     * Default: first available card for trump/talon, all accept binding, all pass doubling.
-     *
-     * @param toPhase stop point — defaults to [SetupPhase.PLAY_TRICKS] (ready to play cards)
-     * @param players player IDs
-     * @param cutVariant how to cut the deck
-     * @param bindingVariant game type to choose
-     * @param trumpSelector which card to pick as trump
-     * @param talonSelector which 2 cards to discard to talon
-     */
+    /** Fast-forward the game from initial state to the requested [toPhase]. */
     fun quickSetup(
         toPhase: SetupPhase = SetupPhase.PLAY_TRICKS,
         players: Triple<String, String, String> = Triple("p1", "p2", "p3"),
@@ -499,7 +491,7 @@ class MariasGameScenario(
         if (toPhase == SetupPhase.TALON_EXCHANGED) return _state
 
         // BindingChoice may already be consumed by rules for certain flows
-        if (_state.allowedActions.any { it is MariashGameAction.BindingChoice }) {
+        while (_state.allowedActions.any { it is MariashGameAction.BindingChoice }) {
             chooseBinding(bindingVariant)
         }
         if (toPhase == SetupPhase.BINDING_CHOSEN) return _state

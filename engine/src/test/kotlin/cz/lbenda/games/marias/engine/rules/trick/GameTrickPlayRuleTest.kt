@@ -107,6 +107,10 @@ class GameTrickPlayRuleTest {
                     cardIds = listOf(c1.id),
                     toZone = table,
                 )
+            ),
+            custom = MariashPlayState(
+                bindingVariant = MariashGameAction.BindingVariants.TRUMP_GAME,
+                fristCardInTrickPlayer = PlayerInstanceId("p1")
             )
         )
 
@@ -207,7 +211,8 @@ class GameTrickPlayRuleTest {
             ),
             custom = MariashPlayState(
                 bindingVariant = MariashGameAction.BindingVariants.SLAM,
-                trumpSuit = null
+                trumpSuit = null,
+                fristCardInTrickPlayer = PlayerInstanceId("p1")
             )
         )
 

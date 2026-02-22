@@ -1,5 +1,6 @@
 package cz.lbenda.games.marias.engine.test
 
+import cz.lbenda.games.engine.actions.CommonGameAction
 import cz.lbenda.games.engine.model.CommonGamePhase
 import cz.lbenda.games.marias.engine.action.MariashGameAction
 import cz.lbenda.games.marias.engine.action.MariashGameActionKinds
@@ -43,19 +44,19 @@ class MariasGameScenarioTest {
     fun `full BDD game scenario`() {
         val scenario = MariasGameScenario(seed = 42L, verbose = true)
 
-        // 1. Přihlásí 3 hráče
+        // 1. Registers 3 players
         scenario.joinPlayers("p1", "p2", "p3")
 
-        // 2. Cutter přeloží OVER-BOTTOM
+        // 2. Cutter cuts OVER-BOTTOM
         scenario.cutDeck(MariashGameAction.CutDeckVariants.OVER_BOTTOM)
 
-        // 3. Chooser vybere trumf spades
+        // 3. Chooser selects spades as trump
         scenario.selectTrump { available ->
             available.firstOrNull { it.suitId.value == "spades" }
                 ?: error("Spades not found in hand: ${available.map { "${it.rankId.value}${it.suitId.value}" }}")
         }
 
-        // 4. Do talonu J a 8 károvou
+        // 4. Puts J and 8 of diamonds into the talon
         scenario.takeTrumpBack()
         scenario.selectTalon { hand ->
             println("[DEBUG_LOG] Hand: ${hand.map { it.id.value }}")
@@ -67,20 +68,20 @@ class MariasGameScenarioTest {
             }
         }
 
-        // 5. Vybere hru (Trump Game)
+        // 5. Chooses the game (Trump Game)
         scenario.chooseTrumpGame()
 
-        // 6. Oba mu hru odsouhlasí (Accept)
+        // 6. Both players accept the game (Accept)
         scenario.acceptBinding() // p2
         scenario.acceptBinding() // p3
 
-        // 7. Jeden double z defenderů
+        // 7. One of the defenders doubles
         scenario.double()
 
-        // 8. Pak pass od declarer (p1)
+        // 8. Then declarer (p1) passes doubling
         scenario.passDoubling()
 
-        // 9. Declare vybere pikovou desítku, kterou začne první štych
+        // 9. Declarer selects the ten of spades to start the first trick
         scenario.assertPhase(CommonGamePhase.PlayTricks)
         val declarer = scenario.state.players.first { (it as MariashPlayer).playerRole == PlayerRole.DECLARER } as MariashPlayer
         val hand = scenario.state.cardsInZone(declarer.handZone)
@@ -90,6 +91,43 @@ class MariasGameScenarioTest {
 
         scenario.assertTricks(1)
         assertEquals(1, (scenario.state.customState as MariashPlayState).tricks)
+    }
+
+    @Test
+    fun `trick resolution BDD scenario`() {
+        val scenario = MariasGameScenario(seed = 42L, verbose = true)
+
+        // 1. Setup up to PLAY_TRICKS phase
+        scenario.quickSetup(toPhase = MariasGameScenario.SetupPhase.PLAY_TRICKS)
+
+        // 2. Declarer plays the first card (automatically selected as the first legal one)
+        val move1 = scenario.state.allowedActions.first { it is CommonGameAction.AtomicMoveCard } as CommonGameAction.AtomicMoveCard
+        scenario.playCard(move1.availableCardIds.first().value)
+        var playState = scenario.state.customState as MariashPlayState
+        assertEquals(1, playState.tricks, "Should have 1 tricks (0 resolved)")
+
+        // 3. Second player plays a card
+        val move2 = scenario.state.allowedActions.first { it is CommonGameAction.AtomicMoveCard } as CommonGameAction.AtomicMoveCard
+        scenario.playCard(move2.availableCardIds.first().value)
+        playState = scenario.state.customState as MariashPlayState
+        assertEquals(1, playState.tricks, "Should have 1 tricks (0 resolved)")
+
+        // 4. Third player plays a card - this should trigger TrickResolutionRule
+        val move3 = scenario.state.allowedActions.first { it is CommonGameAction.AtomicMoveCard } as CommonGameAction.AtomicMoveCard
+        scenario.playCard(move3.availableCardIds.first().value)
+
+        // 5. Verify that the trick was resolved
+        playState = scenario.state.customState as MariashPlayState
+        assertEquals(2, playState.tricks, "Should have 2 tricks (1 resolved)")
+
+        // Cards should be in the winner's trick pile and not on the table
+        val tableCards = scenario.state.cardsInZone(playState.tableZone)
+        assertTrue(tableCards.isEmpty(), "Table should be empty after trick resolution")
+
+        val winnerId = playState.fristCardInTrickPlayer!!
+        val winner = scenario.state.players.first { it.id == winnerId } as MariashPlayer
+        val winnerTrickPile = scenario.state.cardsInZone(winner.trickPileZone)
+        assertEquals(3, winnerTrickPile.size, "Winner's trick pile should contain 3 cards")
     }
 
     // ── Step log tests ──────────────────────────────────────────
@@ -203,27 +241,6 @@ class MariasGameScenarioTest {
             },
             "Expected BindingChoice to be available after talon exchange"
         )
-    }
-
-    // ── Crash dump tests ────────────────────────────────────────
-
-    @Test
-    fun `crash dump includes seed and step log`() {
-        // Documents the known BindingResponseAcceptFinalRule bug.
-        // When fixed, change this test to verify quickSetup completes.
-        val scenario = MariasGameScenario(seed = 42L)
-        val error = assertThrows(AssertionError::class.java) {
-            scenario.quickSetup(
-                toPhase = MariasGameScenario.SetupPhase.PLAY_TRICKS,
-                bindingVariant = MariashGameAction.BindingVariants.TRUMP_GAME,
-            )
-        }
-        val msg = error.message!!
-        assertTrue(msg.contains("Seed: 42"), "Crash dump should contain seed")
-        assertTrue(msg.contains("SCENARIO CRASH"), "Crash dump should contain header")
-        assertTrue(msg.contains("Last"), "Crash dump should contain step log")
-        assertTrue(msg.contains("#"), "Crash dump should contain step numbers")
-        assertTrue(msg.contains("hand="), "Crash dump should contain player hands")
     }
 
     // ── Verbose / logSteps ──────────────────────────────────────

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80">
+  <rect x="0" y="0" width="56" height="80" rx="6" fill="white"/>
+  <g font-family="Arial, sans-serif" font-weight="700" font-size="8" fill="#c1121f">
+    <text x="6" y="10">Q</text>
+    <text x="6" y="18">♦</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="700" font-size="8" fill="#c1121f" transform="translate(50 66) rotate(180)">
+    <text x="0" y="0">Q</text>
+    <text x="0" y="8">♦</text>
+  </g>
+    <text x="28" y="46" font-size="24" text-anchor="middle" fill="#c1121f">♦</text>
+
+</svg>

@@ -22,7 +22,10 @@ class FirstCardInTrickRule : Rule<GameState> {
             (state.customState as MariashPlayState).tricks < 10
     override fun apply(state: GameState): GameState {
         val playState = state.customState as MariashPlayState
-        val playerId = playState.fristCardInTrickPlayer ?: state.players.first { (it as MariashPlayer).playerRole == PlayerRole.DECLARER }.id
+        val playerId = playState.fristCardInTrickPlayer ?: state.players.first {
+            val role = (it as MariashPlayer).playerRole
+            role == PlayerRole.DECLARER || role == PlayerRole.CHOOSER
+        }.id
         val handPath = (state.players.first { it.id == playerId } as MariashPlayer).handZone
         return state.copy(
             allowedActions = listOf(CommonGameAction.AtomicMoveCard(
