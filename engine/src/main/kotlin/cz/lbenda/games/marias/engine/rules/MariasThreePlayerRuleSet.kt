@@ -7,7 +7,9 @@ import cz.lbenda.games.engine.rules.CreatePlayerJoinActionRule
 import cz.lbenda.games.engine.rules.EngineRuleSetProvider
 import cz.lbenda.games.engine.rules.Rule
 import cz.lbenda.games.marias.engine.rules.binding.*
+import cz.lbenda.games.marias.engine.rules.payment.TrumpGameBindingPaymentRule
 import cz.lbenda.games.marias.engine.rules.prepare.*
+import cz.lbenda.games.marias.engine.rules.scoring.MoveToBindingPaymentPhaseRule
 import cz.lbenda.games.marias.engine.rules.scoring.TrumpGameScoringRule
 import cz.lbenda.games.marias.engine.rules.scoring.TrumpGameSevenWinnerRule
 import cz.lbenda.games.marias.engine.rules.setup.*
@@ -50,5 +52,7 @@ class MariasThreePlayerRuleSet : EngineRuleSetProvider {
         MoveToScoringPhaseRule(),
         TrumpGameScoringRule(),
         TrumpGameSevenWinnerRule(),
+        MoveToBindingPaymentPhaseRule(),
+        TrumpGameBindingPaymentRule(),
     )
 }

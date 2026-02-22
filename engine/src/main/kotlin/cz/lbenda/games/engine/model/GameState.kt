@@ -228,6 +228,11 @@ object CommonGamePhase {
     data object Binding : GamePhase
 
     /**
+     * Payment settlement for the selected binding/game contract.
+     */
+    data object BindingPayment : GamePhase
+
+    /**
      * The game was finished
      */
     data object Dealing : GamePhase

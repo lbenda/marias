@@ -24,6 +24,9 @@ data class MariashPlayState(
     val defenseTeamPoints: Int? = null,
     val trumpGameResult: MariashTrumpGameResult? = null,
     val trumpSevenWinner: MariashTrumpSevenWinner? = null,
+    val paymentNetByPlayer: Map<PlayerInstanceId, Int> = emptyMap(),
+    val trumpGamePaymentPerOpponent: Int? = null,
+    val trumpSevenPaymentPerOpponent: Int? = null,
     var tableZone: ZonePath = ZonePath("table"),
     var deckZone: ZonePath = ZonePath("table").createSubPath("deck"),
     var talonZone: ZonePath = ZonePath("table").createSubPath("talon"),
@@ -40,6 +43,9 @@ data class MariashPlayState(
         "defenseTeamPoints" -> defenseTeamPoints
         "trumpGameResult" -> trumpGameResult?.name
         "trumpSevenWinner" -> trumpSevenWinner.toPublicValue()
+        "paymentNetByPlayer" -> paymentNetByPlayer.mapKeys { it.key.value }
+        "trumpGamePaymentPerOpponent" -> trumpGamePaymentPerOpponent
+        "trumpSevenPaymentPerOpponent" -> trumpSevenPaymentPerOpponent
         else -> null
     }
 
@@ -54,6 +60,9 @@ data class MariashPlayState(
         "defenseTeamPoints" to defenseTeamPoints,
         "trumpGameResult" to trumpGameResult?.name,
         "trumpSevenWinner" to trumpSevenWinner.toPublicValue(),
+        "paymentNetByPlayer" to paymentNetByPlayer.mapKeys { it.key.value },
+        "trumpGamePaymentPerOpponent" to trumpGamePaymentPerOpponent,
+        "trumpSevenPaymentPerOpponent" to trumpSevenPaymentPerOpponent,
     )
 
     override fun getPublicParams(): Map<String, Any?> = allParams()
