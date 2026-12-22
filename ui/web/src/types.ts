@@ -23,6 +23,7 @@ export type EngineZoneDto = {
     path: string;
     kind: string;
     parent: string | null;
+    slots?: string[] | null;
     capacity: number | null;
 };
 
@@ -30,6 +31,7 @@ export type EngineCardDto = {
     id: string | null;
     zone: string;
     index: number;
+    slot?: string | null;
     exposure: string;
     revealedTo: string[] | null;
     deckTypeId: string | null;
@@ -75,6 +77,8 @@ export type EngineCreateGameRequest = {
 };
 
 export type EngineActionRequest = {
+    variant?: string;
+    cardIds?: string[];
     actionId?: string;
     kind?: string;
     params?: Record<string, unknown>;

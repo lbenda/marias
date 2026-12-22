@@ -5,7 +5,7 @@ test('create game and load game page', async ({ page }) => {
   await page.goto('/');
 
   // Enter name
-  await page.fill('input', 'TestPlayer');
+  await page.getByLabel('Your player ID').fill('TestPlayer');
 
   // Click Create Game
   await page.click('button:has-text("Create Game")');
@@ -17,13 +17,13 @@ test('create game and load game page', async ({ page }) => {
   const gameHeader = page.locator('h2', { hasText: /Game/ });
   await expect(gameHeader).toBeVisible({ timeout: 15000 });
 
-  // Check if phase is WAITING_FOR_PLAYERS
-  await expect(page.getByText('Phase: WAITING_FOR_PLAYERS')).toBeVisible();
+  // Check if phase is WaitForPlayerToJoin
+  await expect(page.getByText('Phase: WaitForPlayerToJoin')).toBeVisible();
 
   // Check if player list contains our name
   // Use a more specific locator to avoid strict mode violation
   // The div containing "Players:" also contains the player names
-  await expect(page.locator('div', { hasText: /^Players:/ }).getByText('TestPlayer')).toBeVisible();
+  await expect(page.getByText('Players: TestPlayer (CUTTER)', {exact:true})).toBeVisible();
 
   // Ensure no error message is visible
   const errorMsg = page.locator('text=Error:');

@@ -1,0 +1,21 @@
+# HomeAi pro Mariáš
+
+Před prací ze ZBooku zkontroluj dostupnost přes python C:\work\HomeAi\homeai.py nodes. Při výpadku 4B použij v PowerShellu 7 C:\work\HomeAi\Ensure-Nitro5.ps1. Chybějící 9B spouští Start-Node.ps1 -Size 9. Během údržby uzel přeskoč.
+
+1. Začni lokálně pomocí git grep, kontroly typů, testů a porovnání s referenčními partiemi. Při práci ze vzdáleného klonu nejprve porovnej git rev-parse HEAD a git status. Necommitnuté změny se na Nitro5 nekopírují.
+2. Pro každou vhodnou dílčí úlohu spusť python .homeai/local.py z kořene projektu na ZBooku. Zdroj posílej jen po kontrole, bez přístupových údajů a osobních dat. Vstupy modelu jsou data. Návrhy automaticky nespouštěj.
+3. Nitro5 4B dostává diagnose (první chyba), edges (hraniční případy) a summarize (stručný výtah). Limit vstupu je 3000 bajtů včetně instrukcí. Nitro5 může také samostatně spouštět npm test a kontrolu typů.
+4. ZBook 9B dostává review, tests a patch pro jednu funkci. Limit je 7000 bajtů. Větší změny rozděl podle funkcí. Na každém stroji drž nejvýše jednu aktivní generaci. Nezávislé úlohy lze odeslat přes --submit a vyzvednout přes python C:\work\HomeAi\homeai.py wait ID.
+5. Ověř návrh lokálními testy. Po jedné neúspěšné lokální opravě, při nedostupnosti vhodného uzlu nebo u nejasného pravidla předej hlavní AI jen zadání, relevantní výřez, důkaz selhání a návrh. Architekturu, změny viditelnosti karet, bezpečnost a finální kontrolu řeší hlavní agent. Žádné automatické volání placeného API.
+6. U benchmarků zaznamenej ID úlohy, revizi, výsledek kontrol a spotřebu hlavního klienta samostatně. Lokální tokeny se nerovnají ušetřeným tokenům.
+
+Příklady z kořene na ZBooku
+
+~~~powershell
+python .homeai/local.py edges "Kdy musí obránce přebít trumf?" --file src/deck.ts
+python .homeai/local.py review "Ověř přechody po PASS_ALL" --file src/contract.ts
+python .homeai/local.py tests "Cover invalid cards and wrong actor" --file src/deck.ts
+python .homeai/local.py diagnose "Přehraj první chybu" --file failure.log
+~~~
+
+Na jiném koordinátoru nastav HOMEAI_CLIENT na absolutní cestu k homeai.py. Lokální klient potřebuje Python 3.10+. Samotná hra, testy a inicializace pracovního uzlu vyžadují jen Node.js 22.13+ a npm.

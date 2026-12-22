@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: [['list'], ['json', { outputFile: 'test-results.json' }]],
+  reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
@@ -28,7 +28,7 @@ export default defineConfig({
       timeout: 120 * 1000,
     },
     {
-      command: '..\\..\\gradlew.bat :server:run',
+      command: 'npm --prefix ../.. start',
       url: 'http://localhost:8080/health',
       reuseExistingServer: !process.env.CI,
       timeout: 240 * 1000,

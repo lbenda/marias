@@ -1,0 +1,30 @@
+{
+  "name": "marias-ts",
+  "version": "1.0.0",
+  "description": "basic rules: https://cs.wikipedia.org/wiki/Mari%C3%A1%C5%A1",
+  "scripts": {
+    "test": "tsx --test src/*.test.ts",
+    "start": "tsx src/server.ts",
+    "check": "tsc --noEmit",
+    "web": "npm --prefix ui/web run dev",
+    "init": "node .homeai/init.mjs",
+    "verify": "npm run check && npm test && npm --prefix ui/web run typecheck && npm --prefix ui/web run build"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/websocket": "^11.3.8",
+    "fastify": "^5.12.10",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}

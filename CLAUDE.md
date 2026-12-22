@@ -8,7 +8,7 @@ If information changes frequently, it does NOT belong here.
 ---
 
 ## 1) What this project is
-A Kotlin-based card game engine (Mariash) focused on deterministic core logic,
+A TypeScript card game engine (Mariash) focused on deterministic core logic,
 clear domain modeling, and long-term maintainability.
 
 The project prioritizes correctness, clarity, and low-context reasoning over
@@ -17,10 +17,10 @@ feature velocity or abstraction density.
 ---
 
 ## 2) Non-negotiable constraints
-- Language: Kotlin
+- Language: strict TypeScript for active runtime, Kotlin for the reference oracle only (A-015)
 - Deterministic logic only (no randomness outside controlled inputs)
 - No runtime reflection
-- No UI layer
+- No UI layer in the engine
 - No persistence beyond in-memory unless explicitly introduced
 - No unnecessary dependencies
 
@@ -46,7 +46,7 @@ Any architectural change requires an A in `docs/adr/`.
 ---
 
 ## 5) Interfaces as API contracts
-Use Kotlin interfaces for:
+Use TypeScript types and interfaces for:
 - Cross-module or cross-package boundaries
 - Public services and entry points
 - Stable contracts frequently referenced in documentation or prompts
@@ -104,4 +104,3 @@ Do not restate rules in tasks. Tasks and features must reference the exact rule 
 - Do not modify unrelated files
 - Do not change formatting or lint rules unless asked
 - Do not introduce new dependencies unless clearly justified or requested
-
