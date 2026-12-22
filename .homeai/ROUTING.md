@@ -19,3 +19,9 @@ python .homeai/local.py diagnose "Přehraj první chybu" --file failure.log
 ~~~
 
 Na jiném koordinátoru nastav HOMEAI_CLIENT na absolutní cestu k homeai.py. Lokální klient potřebuje Python 3.10+. Samotná hra, testy a inicializace pracovního uzlu vyžadují jen Node.js 22.13+ a npm.
+
+## Práce před commitem a limity
+
+Ze ZBooku v PowerShellu 7 spusť & C:\work\HomeAi\Test-MariasSnapshot.ps1 -E2E před uzavřením změny. Bez -E2E se spustí kontrola typů, testy enginu, serveru a build. Skript zahrne i necommitnuté a nové neignorované zdroje, testy, vybrané konfigurace, pravidla a úkoly. Smazané soubory v nové kopii chybí. Na Nitro5 se použije jednorázový pracovní adresář mimo hlavní klon. Pokud vzdálená kontrola selže, zaznamenej důvod a ověř lokálně. Plný klon aktualizuje Sync-Marias.ps1 pouze z čisté větve.
+
+Pro automatickou práci použij skill homeai-quota a python C:\work\HomeAi\quota.py. Při návratovém kódu 2 práci odlož. Při 3 ověř živé limity přímo v Codexu. Sleduj .homeai/PROGRESS.md. Skript měří pouze účet Codexu, ne Cursor.

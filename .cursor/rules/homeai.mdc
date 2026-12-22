@@ -3,3 +3,4 @@ description: Local-first development of Mariash
 alwaysApply: true
 ---
 Read AGENTS.md and .homeai/ROUTING.md. Use local checks and local models first. Invoke python .homeai/local.py edges, diagnose or summarize for Nitro5 and review, tests or patch for ZBook with a focused instruction and --file. Review changes and run npm run verify. Never send secrets. Include only relevant excerpts when escalating.
+Before committing, use PowerShell 7 to run C:\work\HomeAi\Test-MariasSnapshot.ps1 -E2E on the current working tree. Follow .homeai/PROGRESS.md and preserve concurrent work.
