@@ -1,8 +1,8 @@
 package cz.lbenda.games.marias.engine.rules.binding
 
 import cz.lbenda.games.engine.model.AwaitingForPlayer
-import cz.lbenda.games.engine.model.CardExposure
 import cz.lbenda.games.engine.model.CommonGamePhase
+import cz.lbenda.games.engine.model.GameAction
 import cz.lbenda.games.engine.model.GameActionInstanceId
 import cz.lbenda.games.engine.model.GameState
 import cz.lbenda.games.engine.model.nextPlayer
@@ -23,8 +23,9 @@ import cz.lbenda.games.marias.engine.model.PlayerRole
  * - player before responder → DEFENSE
  * - player before-before responder → DECLARER
  *
- * Reveals the trump card to all if the binding variant is TRUMP_GAME.
- * Generates a Doubling action for the player next to DECLARER.
+ * For TRUMP_GAME asks DECLARER to choose declaration (nothing / 100 / 7 / 100+7),
+ * then the trump card is revealed by [TrumpGameDeclarationRule].
+ * otherwise generates a Doubling action for the player next to DECLARER.
  */
 class BindingResponseAcceptFinalRule : Rule<GameState> {
     override val trigger: Trigger = Trigger.Phase(CommonGamePhase.Binding)
@@ -54,15 +55,6 @@ class BindingResponseAcceptFinalRule : Rule<GameState> {
 
         var playState = state.customState as? MariashPlayState ?: MariashPlayState()
         val trumpZone = playState.trumpZone
-        val updatedCards = if (playState.bindingVariant == MariashGameAction.BindingVariants.TRUMP_GAME) {
-            state.cards.map { card ->
-                if (card.zone == trumpZone) card.copy(cardExposure = CardExposure.FaceUp)
-                else card
-            }
-        } else {
-            state.cards
-        }
-
         playState = if (playState.bindingVariant == MariashGameAction.BindingVariants.TRUMP_GAME) {
             val trumpCards = state.cardsInZone(trumpZone)
             playState.copy(trumpSuit = if (trumpCards.isNotEmpty()) trumpCards[0].suitId else null)
@@ -70,24 +62,38 @@ class BindingResponseAcceptFinalRule : Rule<GameState> {
             playState.copy(trumpSuit = null)
         }
 
+        val declarer = updatedPlayers[declarerIdx] as MariashPlayer
         val nextAfterDeclarer = updatedPlayers[(declarerIdx + 1) % size]
-        val doublingAction = MariashGameAction.Doubling(
-            id = GameActionInstanceId("doubling"),
-            playerId = nextAfterDeclarer.id,
-            variant = null,
-            availableVariants = listOf(
-                MariashGameAction.DoublingVariants.PASS,
-                MariashGameAction.DoublingVariants.DOUBLE,
-            ),
-        )
+
+        val (allowedActions, awaiting) =
+            if (playState.bindingVariant == MariashGameAction.BindingVariants.TRUMP_GAME) {
+                val declarationAction = MariashGameAction.TrumpGameDeclaration(
+                    id = GameActionInstanceId("trump-game-declaration"),
+                    playerId = declarer.id,
+                    variant = null,
+                    availableVariants = MariashGameAction.TrumpGameDeclarationVariants.entries
+                )
+                listOf<GameAction>(declarationAction) to AwaitingForPlayer(declarer.id, MariashGameActionKinds.TrumpGameDeclaration)
+            } else {
+                val doublingAction = MariashGameAction.Doubling(
+                    id = GameActionInstanceId("doubling"),
+                    playerId = nextAfterDeclarer.id,
+                    variant = null,
+                    availableVariants = listOf(
+                        MariashGameAction.DoublingVariants.PASS,
+                        MariashGameAction.DoublingVariants.DOUBLE,
+                    ),
+                )
+                listOf<GameAction>(doublingAction) to AwaitingForPlayer(nextAfterDeclarer.id, MariashGameActionKinds.Doubling)
+            }
 
         return state.copy(
             players = updatedPlayers,
-            cards = updatedCards,
+            cards = state.cards,
             pendingActions = emptyList(),
-            allowedActions = listOf(doublingAction),
+            allowedActions = allowedActions,
             customState = playState,
-            awaiting = AwaitingForPlayer(nextAfterDeclarer.id, MariashGameActionKinds.Doubling),
+            awaiting = awaiting,
         )
     }
 }

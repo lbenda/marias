@@ -16,6 +16,11 @@ data class MariashPlayState(
     val bindingVariant: MariashGameAction.BindingVariants? = null,
     val doublingVariant: MariashGameAction.DoublingVariants? = null,
     val trumpSuit: SuitId? = null,
+    val trumpGameDeclaration: MariashGameAction.TrumpGameDeclarationVariants? = null,
+    val trumpContractState: MariashTrumpContractState? = null,
+    val trumpNegotiationState: MariashTrumpNegotiationState? = null,
+    val trumpHundredCalledBy: PlayerInstanceId? = null,
+    val trumpSevenCalledBy: PlayerInstanceId? = null,
     val tricks: Int = 0,
     val fristCardInTrickPlayer: PlayerInstanceId? = null,
     val turnCount: Int = 0,
@@ -24,6 +29,7 @@ data class MariashPlayState(
     val defenseTeamPoints: Int? = null,
     val trumpGameResult: MariashTrumpGameResult? = null,
     val trumpSevenWinner: MariashTrumpSevenWinner? = null,
+    val trumpSevenDoublingVariant: MariashGameAction.DoublingVariants? = null,
     val paymentNetByPlayer: Map<PlayerInstanceId, Int> = emptyMap(),
     val trumpGamePaymentPerOpponent: Int? = null,
     val trumpSevenPaymentPerOpponent: Int? = null,
@@ -38,11 +44,17 @@ data class MariashPlayState(
         "turnCount" -> turnCount
         "tricks" -> tricks
         "trumpSuit" -> trumpSuit?.value
+        "trumpGameDeclaration" -> trumpGameDeclaration?.name
+        "trumpContractState" -> trumpContractState?.toPublicValue()
+        "trumpNegotiationState" -> trumpNegotiationState?.toPublicValue()
+        "trumpHundredCalledBy" -> trumpHundredCalledBy?.value
+        "trumpSevenCalledBy" -> trumpSevenCalledBy?.value
         "pointsByPlayer" -> pointsByPlayer.mapKeys { it.key.value }
         "declarerTeamPoints" -> declarerTeamPoints
         "defenseTeamPoints" -> defenseTeamPoints
         "trumpGameResult" -> trumpGameResult?.name
         "trumpSevenWinner" -> trumpSevenWinner.toPublicValue()
+        "trumpSevenDoublingVariant" -> trumpSevenDoublingVariant?.name
         "paymentNetByPlayer" -> paymentNetByPlayer.mapKeys { it.key.value }
         "trumpGamePaymentPerOpponent" -> trumpGamePaymentPerOpponent
         "trumpSevenPaymentPerOpponent" -> trumpSevenPaymentPerOpponent
@@ -55,11 +67,17 @@ data class MariashPlayState(
         "turnCount" to turnCount,
         "tricks" to tricks,
         "trumpSuit" to trumpSuit?.value,
+        "trumpGameDeclaration" to trumpGameDeclaration?.name,
+        "trumpContractState" to trumpContractState?.toPublicValue(),
+        "trumpNegotiationState" to trumpNegotiationState?.toPublicValue(),
+        "trumpHundredCalledBy" to trumpHundredCalledBy?.value,
+        "trumpSevenCalledBy" to trumpSevenCalledBy?.value,
         "pointsByPlayer" to pointsByPlayer.mapKeys { it.key.value },
         "declarerTeamPoints" to declarerTeamPoints,
         "defenseTeamPoints" to defenseTeamPoints,
         "trumpGameResult" to trumpGameResult?.name,
         "trumpSevenWinner" to trumpSevenWinner.toPublicValue(),
+        "trumpSevenDoublingVariant" to trumpSevenDoublingVariant?.name,
         "paymentNetByPlayer" to paymentNetByPlayer.mapKeys { it.key.value },
         "trumpGamePaymentPerOpponent" to trumpGamePaymentPerOpponent,
         "trumpSevenPaymentPerOpponent" to trumpSevenPaymentPerOpponent,
@@ -83,4 +101,93 @@ private fun MariashTrumpSevenWinner?.toPublicValue(): Any? = when (this) {
     null -> null
     MariashTrumpSevenWinner.Nobody -> "NOBODY"
     is MariashTrumpSevenWinner.Player -> playerId.value
+}
+
+data class MariashTrumpContractState(
+    val mainCommitment: MariashTrumpMainCommitment = MariashTrumpMainCommitment.GAME,
+    val decisions: List<MariashTrumpCommitmentDecision> = emptyList(),
+)
+
+enum class MariashTrumpMainCommitment {
+    GAME,
+    HUNDRED,
+}
+
+enum class MariashTrumpCommitmentTrack {
+    MAIN,
+    SEVEN,
+}
+
+enum class MariashTrumpCommitmentDecisionAction {
+    DECLARE,
+    PASS,
+    DOUBLE,
+}
+
+data class MariashTrumpCommitmentDecision(
+    val playerId: PlayerInstanceId,
+    val track: MariashTrumpCommitmentTrack,
+    val action: MariashTrumpCommitmentDecisionAction,
+    val doublingVariant: MariashGameAction.DoublingVariants? = null,
+    val note: String? = null,
+)
+
+private fun MariashTrumpContractState.toPublicValue(): Map<String, Any?> = mapOf(
+    "mainCommitment" to mainCommitment.name,
+    "decisions" to decisions.map { it.toPublicValue() },
+)
+
+private fun MariashTrumpCommitmentDecision.toPublicValue(): Map<String, Any?> = mapOf(
+    "playerId" to playerId.value,
+    "track" to track.name,
+    "action" to action.name,
+    "doublingVariant" to doublingVariant?.name,
+    "note" to note,
+)
+
+data class MariashTrumpNegotiationState(
+    val openTracks: Set<MariashTrumpCommitmentTrack> = emptySet(),
+    val actorPlayerId: PlayerInstanceId? = null,
+    val side: MariashTrumpNegotiationSide = MariashTrumpNegotiationSide.DEFENSE,
+    val defenseStep: Int = 1,
+    val firstDefenseRoundDoubledTracks: Set<MariashTrumpCommitmentTrack> = emptySet(),
+) {
+    fun toPublicValue(): Map<String, Any?> = mapOf(
+        "openTracks" to openTracks.map { it.name },
+        "actorPlayerId" to actorPlayerId?.value,
+        "side" to side.name,
+        "defenseStep" to defenseStep,
+        "firstDefenseRoundDoubledTracks" to firstDefenseRoundDoubledTracks.map { it.name },
+    )
+}
+
+enum class MariashTrumpNegotiationSide {
+    DEFENSE,
+    DECLARER,
+}
+
+fun MariashPlayState.appendTrumpContractDecision(
+    playerId: PlayerInstanceId,
+    track: MariashTrumpCommitmentTrack,
+    action: MariashTrumpCommitmentDecisionAction,
+    doublingVariant: MariashGameAction.DoublingVariants? = null,
+    note: String? = null,
+): MariashPlayState {
+    val contract = trumpContractState ?: MariashTrumpContractState()
+    return copy(
+        trumpContractState = contract.copy(
+            decisions = contract.decisions + MariashTrumpCommitmentDecision(
+                playerId = playerId,
+                track = track,
+                action = action,
+                doublingVariant = doublingVariant,
+                note = note,
+            )
+        )
+    )
+}
+
+fun MariashPlayState.withTrumpMainCommitment(mainCommitment: MariashTrumpMainCommitment): MariashPlayState {
+    val contract = trumpContractState ?: MariashTrumpContractState()
+    return copy(trumpContractState = contract.copy(mainCommitment = mainCommitment))
 }

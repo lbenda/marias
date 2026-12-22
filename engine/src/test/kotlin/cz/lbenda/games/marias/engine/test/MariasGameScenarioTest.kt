@@ -75,13 +75,16 @@ class MariasGameScenarioTest {
         scenario.acceptBinding() // p2
         scenario.acceptBinding() // p3
 
-        // 7. One of the defenders doubles
+        // 7. Declarer chooses TRUMP_GAME declaration (nothing / no 100, no 7)
+        scenario.declareTrumpGame(MariashGameAction.TrumpGameDeclarationVariants.NOTHING)
+
+        // 8. One of the defenders doubles the game
         scenario.double()
 
-        // 8. Then declarer (p1) passes doubling
+        // 9. Then declarer (p1) passes doubling
         scenario.passDoubling()
 
-        // 9. Declarer selects the ten of spades to start the first trick
+        // 10. Declarer selects the ten of spades to start the first trick
         scenario.assertPhase(CommonGamePhase.PlayTricks)
         val declarer = scenario.state.players.first { (it as MariashPlayer).playerRole == PlayerRole.DECLARER } as MariashPlayer
         val hand = scenario.state.cardsInZone(declarer.handZone)

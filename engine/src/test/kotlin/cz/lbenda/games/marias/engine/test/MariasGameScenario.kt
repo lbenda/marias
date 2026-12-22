@@ -390,6 +390,30 @@ class MariasGameScenario(
         return submit(action.copy(variant = variant))
     }
 
+    fun trumpGameCommitmentChoice(variant: MariashGameAction.TrumpGameCommitmentChoiceVariants): GameState {
+        val action = _state.allowedActions
+            .filterIsInstance<MariashGameAction.TrumpGameCommitmentChoice>()
+            .firstOrNull()
+            ?: error("No TrumpGameCommitmentChoice action available. Phase=${_state.phase}")
+        return submit(action.copy(variant = variant))
+    }
+
+    fun trumpGameDeclaration(variant: MariashGameAction.TrumpGameDeclarationVariants): GameState {
+        val action = _state.allowedActions
+            .filterIsInstance<MariashGameAction.TrumpGameDeclaration>()
+            .firstOrNull()
+            ?: error("No TrumpGameDeclaration action available. Phase=${_state.phase}")
+        return submit(action.copy(variant = variant))
+    }
+
+    fun trumpGameDefenseChoice(variant: MariashGameAction.TrumpGameDefenseChoiceVariants): GameState {
+        val action = _state.allowedActions
+            .filterIsInstance<MariashGameAction.TrumpGameDefenseChoice>()
+            .firstOrNull()
+            ?: error("No TrumpGameDefenseChoice action available. Phase=${_state.phase}")
+        return submit(action.copy(variant = variant))
+    }
+
     // ── Binding & doubling convenience overloads ──
 
     fun chooseTrumpGame(): GameState = chooseBinding(MariashGameAction.BindingVariants.TRUMP_GAME)
@@ -399,8 +423,45 @@ class MariasGameScenario(
     fun acceptBinding(): GameState = respondToBinding(MariashGameAction.BindingResponseVariants.ACCEPT)
     fun declineBinding(): GameState = respondToBinding(MariashGameAction.BindingResponseVariants.DECLINE)
 
-    fun passDoubling(): GameState = doubling(MariashGameAction.DoublingVariants.PASS)
-    fun double(): GameState = doubling(MariashGameAction.DoublingVariants.DOUBLE)
+    fun passDoubling(): GameState = when {
+        _state.allowedActions.any { it is MariashGameAction.TrumpGameCommitmentChoice } ->
+            trumpGameCommitmentChoice(MariashGameAction.TrumpGameCommitmentChoiceVariants.PASS_ALL)
+        else -> doubling(MariashGameAction.DoublingVariants.PASS)
+    }
+    fun double(): GameState {
+        return when {
+            _state.allowedActions.any { it is MariashGameAction.TrumpGameCommitmentChoice } -> {
+                val a = _state.allowedActions.filterIsInstance<MariashGameAction.TrumpGameCommitmentChoice>().first()
+                val pick = when {
+                    a.availableVariants.contains(MariashGameAction.TrumpGameCommitmentChoiceVariants.DOUBLE_BOTH) ->
+                        MariashGameAction.TrumpGameCommitmentChoiceVariants.DOUBLE_BOTH
+                    a.availableVariants.contains(MariashGameAction.TrumpGameCommitmentChoiceVariants.DOUBLE_MAIN) ->
+                        MariashGameAction.TrumpGameCommitmentChoiceVariants.DOUBLE_MAIN
+                    a.availableVariants.contains(MariashGameAction.TrumpGameCommitmentChoiceVariants.DOUBLE_SEVEN) ->
+                        MariashGameAction.TrumpGameCommitmentChoiceVariants.DOUBLE_SEVEN
+                    else -> error("No double variant available in commitment choice: ${a.availableVariants}")
+                }
+                trumpGameCommitmentChoice(pick)
+            }
+            _state.allowedActions.any { it is MariashGameAction.TrumpGameDefenseChoice } ->
+                trumpGameDefenseChoice(MariashGameAction.TrumpGameDefenseChoiceVariants.DOUBLE_GAME)
+            else -> doubling(MariashGameAction.DoublingVariants.DOUBLE)
+        }
+    }
+
+    fun passBindingDefenseChoice(): GameState =
+        trumpGameDefenseChoice(MariashGameAction.TrumpGameDefenseChoiceVariants.PASS)
+
+    fun declareTrumpGame(variant: MariashGameAction.TrumpGameDeclarationVariants): GameState =
+        trumpGameDeclaration(variant)
+
+    fun passTrumpCommitments(): GameState = when {
+        _state.allowedActions.any { it is MariashGameAction.TrumpGameCommitmentChoice } ->
+            trumpGameCommitmentChoice(MariashGameAction.TrumpGameCommitmentChoiceVariants.PASS_ALL)
+        _state.allowedActions.any { it is MariashGameAction.TrumpGameDefenseChoice } ->
+            trumpGameDefenseChoice(MariashGameAction.TrumpGameDefenseChoiceVariants.PASS)
+        else -> passDoubling()
+    }
 
     // ═══════════════════════════════════════════════════════════
     //  HIGH-LEVEL API — TRICK PLAY
@@ -500,6 +561,18 @@ class MariasGameScenario(
             respondToBinding(MariashGameAction.BindingResponseVariants.ACCEPT)
         }
         if (toPhase == SetupPhase.BINDING_RESPONDED) return _state
+
+        while (_state.allowedActions.any { it is MariashGameAction.TrumpGameDeclaration }) {
+            trumpGameDeclaration(MariashGameAction.TrumpGameDeclarationVariants.NOTHING)
+        }
+
+        while (_state.allowedActions.any { it is MariashGameAction.TrumpGameDefenseChoice }) {
+            trumpGameDefenseChoice(MariashGameAction.TrumpGameDefenseChoiceVariants.PASS)
+        }
+
+        while (_state.allowedActions.any { it is MariashGameAction.TrumpGameCommitmentChoice }) {
+            trumpGameCommitmentChoice(MariashGameAction.TrumpGameCommitmentChoiceVariants.PASS_ALL)
+        }
 
         while (_state.allowedActions.any { it is MariashGameAction.Doubling }) {
             doubling(MariashGameAction.DoublingVariants.PASS)

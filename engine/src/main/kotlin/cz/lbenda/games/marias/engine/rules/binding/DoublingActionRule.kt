@@ -11,7 +11,10 @@ import cz.lbenda.games.marias.engine.action.MariashGameAction
 import cz.lbenda.games.marias.engine.action.MariashGameActionKinds
 import cz.lbenda.games.marias.engine.model.MariashPlayState
 import cz.lbenda.games.marias.engine.model.MariashPlayer
+import cz.lbenda.games.marias.engine.model.MariashTrumpCommitmentDecisionAction
+import cz.lbenda.games.marias.engine.model.MariashTrumpCommitmentTrack
 import cz.lbenda.games.marias.engine.model.PlayerRole
+import cz.lbenda.games.marias.engine.model.appendTrumpContractDecision
 
 /**
  * Handles doubling variants other than PASS.
@@ -38,6 +41,16 @@ class DoublingActionRule : Rule<GameState> {
             listOf(MariashGameAction.DoublingVariants.PASS)
         }
 
+        val updatedPlayState = playState
+            .copy(doublingVariant = variant)
+            .appendTrumpContractDecision(
+                playerId = player.id,
+                track = MariashTrumpCommitmentTrack.MAIN,
+                action = MariashTrumpCommitmentDecisionAction.DOUBLE,
+                doublingVariant = variant,
+                note = "Game/main commitment doubling step",
+            )
+
         return if (player.playerRole == PlayerRole.DEFENSE) {
             // player is defense - the next level binding action has avalible (unitl max) and pass for declarer
             val declarer = state.players.first { (it as MariashPlayer).playerRole == PlayerRole.DECLARER }
@@ -48,7 +61,7 @@ class DoublingActionRule : Rule<GameState> {
                 availableVariants = availableVariants
             )
             state.copy(
-                customState = playState.copy(doublingVariant = variant),
+                customState = updatedPlayState,
                 pendingActions = emptyList(),
                 allowedActions = listOf(nextAction),
                 awaiting = AwaitingForPlayer(declarer.id, MariashGameActionKinds.Doubling)
@@ -63,7 +76,7 @@ class DoublingActionRule : Rule<GameState> {
                 availableVariants = availableVariants
             )
             state.copy(
-                customState = playState.copy(doublingVariant = variant),
+                customState = updatedPlayState,
                 pendingActions = emptyList(),
                 allowedActions = listOf(nextAction),
                 awaiting = AwaitingForPlayer(defense1.id, MariashGameActionKinds.Doubling)

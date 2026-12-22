@@ -13,7 +13,10 @@ import cz.lbenda.games.marias.engine.action.MariashGameAction
 import cz.lbenda.games.marias.engine.action.MariashGameActionKinds
 import cz.lbenda.games.marias.engine.model.MariashPlayState
 import cz.lbenda.games.marias.engine.model.MariashPlayer
+import cz.lbenda.games.marias.engine.model.MariashTrumpCommitmentDecisionAction
+import cz.lbenda.games.marias.engine.model.MariashTrumpCommitmentTrack
 import cz.lbenda.games.marias.engine.model.PlayerRole
+import cz.lbenda.games.marias.engine.model.appendTrumpContractDecision
 
 /**
  * Handles PASS in doubling phase.
@@ -33,6 +36,13 @@ class DoublingPassRule : Rule<GameState> {
         val playState = state.customState as? MariashPlayState ?: MariashPlayState()
 
         val nextPlayer = state.players.nextPlayer(action.playerId) as MariashPlayer
+
+        val passRecordedPlayState = playState.appendTrumpContractDecision(
+            playerId = player.id,
+            track = MariashTrumpCommitmentTrack.MAIN,
+            action = MariashTrumpCommitmentDecisionAction.PASS,
+            note = "Game/main commitment pass",
+        )
 
         return when {
             // if it's first defense after declare, then next defense get same Doubeling avalible action
@@ -55,6 +65,7 @@ class DoublingPassRule : Rule<GameState> {
                     availableVariants = availableVariants
                 )
                 state.copy(
+                    customState = passRecordedPlayState,
                     pendingActions = emptyList(),
                     allowedActions = listOf(doublingAction),
                     awaiting = AwaitingForPlayer(nextPlayer.id, MariashGameActionKinds.Doubling)
@@ -70,7 +81,7 @@ class DoublingPassRule : Rule<GameState> {
                 }
                 val finalDoubling = playState.doublingVariant ?: MariashGameAction.DoublingVariants.PASS
                 state.copy(
-                    customState = playState.copy(doublingVariant = finalDoubling),
+                    customState = passRecordedPlayState.copy(doublingVariant = finalDoubling),
                     pendingActions = emptyList(),
                     allowedActions = emptyList(),
                     awaiting = null,

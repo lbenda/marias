@@ -4,6 +4,8 @@ import cz.lbenda.games.engine.model.*
 import cz.lbenda.games.marias.engine.action.MariashGameAction
 import cz.lbenda.games.marias.engine.model.MariashPlayState
 import cz.lbenda.games.marias.engine.model.MariashPlayer
+import cz.lbenda.games.marias.engine.model.MariashTrumpCommitmentDecisionAction
+import cz.lbenda.games.marias.engine.model.MariashTrumpCommitmentTrack
 import cz.lbenda.games.marias.engine.model.PlayerRole
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -111,6 +113,11 @@ class DoublingRulesTest {
         
         val playState = newState.customState as MariashPlayState
         assertEquals(MariashGameAction.DoublingVariants.DOUBLE, playState.doublingVariant)
+        assertTrue(playState.trumpContractState!!.decisions.any {
+            it.track == MariashTrumpCommitmentTrack.MAIN &&
+                    it.action == MariashTrumpCommitmentDecisionAction.DOUBLE &&
+                    it.doublingVariant == MariashGameAction.DoublingVariants.DOUBLE
+        })
         
         assertEquals(1, newState.allowedActions.size)
         val nextAction = newState.allowedActions.first() as MariashGameAction.Doubling
