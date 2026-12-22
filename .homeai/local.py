@@ -43,7 +43,7 @@ def main():
         source = Path(tmp) / "input.txt"
         source.write_text(text, encoding="utf-8")
         proc = subprocess.run(command + ["--input", str(source)], capture_output=True,
-                              text=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1"))
+                              text=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1", HOMEAI_OPERATION=args.task))
     if proc.returncode or args.submit:
         print(proc.stdout or proc.stderr, end="")
         return proc.returncode

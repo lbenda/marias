@@ -25,3 +25,7 @@ Na jiném koordinátoru nastav HOMEAI_CLIENT na absolutní cestu k homeai.py. Lo
 Ze ZBooku v PowerShellu 7 spusť & C:\work\HomeAi\Test-MariasSnapshot.ps1 -E2E před uzavřením změny. Bez -E2E se spustí kontrola typů, testy enginu, serveru a build. Skript zahrne i necommitnuté a nové neignorované zdroje, testy, vybrané konfigurace, pravidla a úkoly. Smazané soubory v nové kopii chybí. Na Nitro5 se použije jednorázový pracovní adresář mimo hlavní klon. Pokud vzdálená kontrola selže, zaznamenej důvod a ověř lokálně. Plný klon aktualizuje Sync-Marias.ps1 pouze z čisté větve.
 
 Pro automatickou práci použij skill homeai-quota a python C:\work\HomeAi\quota.py. Při návratovém kódu 2 práci odlož. Při 3 ověř živé limity přímo v Codexu. Sleduj .homeai/PROGRESS.md. Skript měří pouze účet Codexu, ne Cursor.
+
+## Účetnictví bez inference
+
+Pro každé nové autonomní vlákno vyber jednu funkci a jeden úkol. Z kořene projektu spusť python C:\work\HomeAi\usage.py start ID_FUNKCE ID_UKOLU se skutečnými identifikátory. Pro F-016 používej F-016 pro smlouvy a F-016-e2e pro infrastrukturu testování. Používej stálá ID mezi běhy. Po ověření spusť python C:\work\HomeAi\usage.py report. Nezapočítávej ručně, neposílej protokoly modelům. Výkazy v .homeai/usage se přepočtou i na začátku následujícího běhu. Chybějící údaje neodhaduj z procent kvóty.

@@ -35,3 +35,4 @@ replay_pid*
 
 
 /node_modules/
+/.homeai/usage/
