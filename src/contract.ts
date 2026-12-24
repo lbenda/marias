@@ -70,11 +70,15 @@ export class Contract {
       this.record(player, "SEVEN", "DECLARE", side + " called SEVEN");
     }
   }
-  defenseOptions() {
+  defenseOptions(holdsTrumpSeven: boolean) {
     const v = ["PASS", "DOUBLE_GAME"];
     if (!this.trumpHundredCalledBy) v.push("DECLARE_HUNDRED");
-    if (!this.trumpSevenCalledBy) v.push("DECLARE_SEVEN");
-    if (!this.trumpHundredCalledBy && !this.trumpSevenCalledBy)
+    if (holdsTrumpSeven && !this.trumpSevenCalledBy) v.push("DECLARE_SEVEN");
+    if (
+      holdsTrumpSeven &&
+      !this.trumpHundredCalledBy &&
+      !this.trumpSevenCalledBy
+    )
       v.push("DECLARE_HUNDRED_SEVEN");
     if (this.trumpSevenCalledBy) v.push("DOUBLE_SEVEN", "DOUBLE_BOTH");
     return v;

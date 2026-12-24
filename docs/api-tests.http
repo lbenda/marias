@@ -349,3 +349,11 @@ Content-Type: application/json
     "variant": "TRUMP_GAME"
   }
 }
+
+### Reject a Seven announcement without the trump seven
+### Run in the declarer's declaration phase after discarding trump seven.
+### Expect HTTP 400 and error "Cannot announce Seven without holding the trump seven".
+POST http://localhost:8080/engine/games/{{engineGameId}}/players/p2/actions
+Content-Type: application/json
+
+{"actionId":"trump-game-declaration","params":{"variant":"SEVEN"}}

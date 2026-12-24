@@ -1,7 +1,7 @@
 # T-027: Validate Talon Discard Restrictions
 
 - Parent: F-010
-- Status: Merged
+- Status: Done
 - Owner: engine
 - Related modules: engine
 - Depends on: T-024 (Done - MISERE/SLAM enum names available)
@@ -79,3 +79,17 @@ Implemented talon discard validation:
 - All 61 engine tests pass
 - Validation correctly blocks Ace/Ten in normal games
 - Validation correctly allows any cards in Misère/Slam
+
+## TypeScript migration (2026-12-23)
+
+The current engine offers only zero-point hand cards when a trump card is
+reserved. The existing card-action validation rejects point-card requests
+before changing state. Returning trump or taking over the talon for a higher
+non-trump game removes the restriction as specified in R-004.
+The UI explains the restriction and the non-trump option. Invalid HTTP actions
+retain the existing 400 response contract.
+
+Three independent engine tests cover options, invalid combinations, unchanged
+version and state, legal discard, both no-trump contracts and a takeover. Seven
+Kotlin replays contain an illegal trump discard and are tested through rejection;
+the original replay data remains unchanged. See R-004 for sources and comparison.

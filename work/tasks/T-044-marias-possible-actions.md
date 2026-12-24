@@ -37,3 +37,7 @@ Provide a complete, validated list of player-specific actions for every Mariash 
 - [x] possibleActions returns correct cards for playing phase.
 - [x] possibleActions correctly handles chooser decision gate.
 - [x] Unit tests cover transition between all major phases.
+
+## Active TypeScript migration
+
+- [R-007](../../docs/rules/R-007-playing-tricks.md): corrected the no-trump Ten ranking for both offered cards and trick resolution. The Kotlin replay remains independent; three traces have documented differences. The remaining trick-rule gaps are tracked in R-007.

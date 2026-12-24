@@ -1,7 +1,8 @@
 # T-036: Validate Seven Announcement After Trump 7 Discard
 
-- Parent: F-010
-- Status: Merged
+- Type: Task
+- Feature: F-010
+- Status: Done
 - Owner: engine
 - Related modules: engine
 - Depends on: T-027
@@ -78,3 +79,19 @@ Implemented Seven-variant announcement validation:
 - All 69 engine tests pass
 - Validation correctly blocks Seven variants when trump 7 discarded
 - Validation correctly allows non-Seven game types regardless of talon
+
+## Active TypeScript Migration
+
+- The chosen-game rules in [R-004](../../docs/rules/R-004-talon.md) and
+  [R-006](../../docs/rules/R-006-contract-commitments.md) require the announcing
+  player to hold the trump seven. Both declarer and defender actions restrict
+  their offered variants; unavailable requests are rejected without mutation.
+  HTTP 400 explains the holding requirement to the active player and the web
+  interface displays it beside the options. Two-Sevens has no action
+  in the current chosen-game flow.
+- Independent tests cover discarded versus retained trump seven, a different
+  suit seven in the talon, a selected trump seven, both non-Seven declarer
+  options, a defender's declaration, and doubling an existing Seven.
+- The active Kotlin declaration rule does not check the holding; the comparison
+  fixture remains untouched. TypeScript replays compare the appropriate options
+  using visible cards and check rejected oracle actions before diverging.

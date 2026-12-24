@@ -1,7 +1,7 @@
 # T-023: Rules - Two Sevens Special Rules
 
 - Parent: F-008
-- Status: Todo
+- Status: Blocked
 - Owner: docs
 - Related modules: docs
 - Depends on: T-014, T-017
@@ -42,3 +42,14 @@ From Article III of source:
 - Two Sevens rules complete in docs/rules/R-005-game-types.md
 - Helper card rules documented
 - Special cases for Two Sevens and Hundred documented
+
+## Coordination result
+
+- 24. 12. 2026: 9B review compared T-023 with R-005 and R-006. It found unsupported or contradictory claims:
+  - It does not distinguish auxiliary sevens from the trump seven consistently.
+  - "Defense player with 4+ helpers must show them" is not established by R-005 or R-006.
+  - "Capture/control" is not equivalent to the final-hand requirement described for the auction contract.
+  - The claimed violation linkage between a revealed helper seven and the Hundred component has no verified source in the active rules.
+  - It leaves tournament and mixed-auction variants undefined.
+- No rule file or source data was changed.
+- Reopening requires a verified Article III source or owner decision defining helper-card eligibility, show timing, Two-Sevens-plus-Hundred behavior and the exact winning/losing condition. Then update R-005 or R-006, not both with conflicting wording.

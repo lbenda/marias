@@ -1,7 +1,7 @@
 # T-018: Rules - Trump Selection and Doubling
 
 - Parent: F-008
-- Status: Todo
+- Status: Blocked
 - Owner: docs
 - Related modules: docs
 - Depends on: T-014
@@ -61,3 +61,11 @@ Rules 19-22:
 - Doubling system documented
 - Doubling levels table
 - Open hand rules documented
+
+## Coordination result
+
+- 24. 12. 2026: 9B review compared T-018 with R-003, R-005, R-006 and R-009.
+- It found duplicated scope: dealing/trump selection is already in R-003, game selection in R-005, doubling and open hand in R-006, and settlement in R-009.
+- The task's Article II rule-number citation is not verifiable from the provided context.
+- Open-hand criteria use qualitative "unbeatable" wording without measurable thresholds or verified chosen-trump versus auction differences.
+- No rule file was changed. Reopening requires consolidating this task into the existing R files, removing duplicate or conflicting text and supplying a verified source for the article-level citations.

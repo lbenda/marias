@@ -1,7 +1,7 @@
 # T-022: Rules - Violations and Penalties
 
 - Parent: F-008
-- Status: Todo
+- Status: Blocked
 - Owner: docs
 - Related modules: docs
 - Depends on: T-014
@@ -61,6 +61,16 @@ From Articles IV and V of source:
 - Most violations are for tournament play
 - Basic implementation: follow suit, beat when required
 - Advanced: full violation tracking (optional)
+
+## Coordination result
+
+- 24. 12. 2026: 9B review identified internal contradictions before any rule text was added:
+  - It duplicates some conduct in minor and major violation categories.
+  - It gives inconsistent timing for wrong talon counts.
+  - It conflicts on revealing cards versus using cards as signals or hints.
+  - It combines "game does not continue" with payment based on a doubled state reached during play.
+- No source or penalty text was invented and no rule file was changed.
+- Reopening requires a primary rule source or owner decision clarifying the categories, discovery timing, claims and consequences. Then document only the verified variant under `docs/rules/` and keep tournament-only rules explicit.
 
 ## Definition of Done
 - Violation rules complete in docs/rules/

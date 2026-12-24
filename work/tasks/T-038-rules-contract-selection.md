@@ -1,7 +1,7 @@
 # T-038: Rules – Contract Selection
 
 - Parent: F-008
-- Status: Todo
+- Status: Blocked
 - Owner: docs
 - Related modules: docs
 - Depends on: T-018
@@ -62,3 +62,9 @@ from game type selection and bidding.
 - Contract Selection rules fully documented in `docs/rules/R-006-contracts.md`
 - Clear contract hierarchy and selection constraints
 - Unambiguous phase transition to bidding
+
+## Coordination result
+
+- 24. 12. 2026: 9B review found this task mixes auction Mariash with the active chosen-trump implementation. R-006 explicitly excludes auction contracts and Two-Sevens from the current action flow, while this task asks to add them to contract selection.
+- The Definition of Done points to `R-006-contracts.md`, which does not exist; the current file is `R-006-contract-commitments.md`.
+- No rule document was changed. Reopen after deciding whether this task should be rewritten for chosen-trump commitments or moved to a future auction-variant rules document, with its own verified source.

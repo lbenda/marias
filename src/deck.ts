@@ -82,25 +82,52 @@ export function deal(
   });
   return sorted;
 }
-const strength = (c: Card) =>
-  ["7", "8", "9", "J", "Q", "K", "10", "A"].indexOf(c.rank);
+function strength(c: Card, trump: string | null) {
+  const ranks =
+    trump === null
+      ? ["7", "8", "9", "10", "J", "Q", "K", "A"]
+      : ["7", "8", "9", "J", "Q", "K", "10", "A"];
+  return ranks.indexOf(c.rank);
+}
 export function legal(hand: Card[], table: Card[], trump: string | null) {
   if (!table.length) return hand;
-  for (const suit of [table[0].suit, trump]) {
-    const same = hand
-      .filter((c) => c.suit === suit)
-      .sort((a, b) => strength(a) - strength(b));
-    if (!same.length) continue;
+  const ledSuit = table[0].suit;
+  const led = hand
+    .filter((c) => c.suit === ledSuit)
+    .sort((a, b) => strength(a, trump) - strength(b, trump));
+  if (led.length) {
+    const alreadyTrumped =
+      trump !== null && table.some((c) => c.suit === trump);
+    if (alreadyTrumped) return led;
     const highest = Math.max(
-      ...table.filter((c) => c.suit === suit).map(strength),
+      ...table
+        .filter((c) => c.suit === ledSuit)
+        .map((c) => strength(c, trump)),
     );
-    const higher = same.filter((c) => strength(c) > highest);
-    return higher.length ? higher : same;
+    const higher = led.filter((c) => strength(c, trump) > highest);
+    return higher.length ? higher : led;
+  }
+  if (trump !== null) {
+    const trumps = hand
+      .filter((c) => c.suit === trump)
+      .sort((a, b) => strength(a, trump) - strength(b, trump));
+    if (trumps.length) {
+      const highestTrump = Math.max(
+        ...table
+          .filter((c) => c.suit === trump)
+          .map((c) => strength(c, trump)),
+      );
+      const higher = trumps.filter(
+        (c) => strength(c, trump) > highestTrump,
+      );
+      return higher.length ? higher : trumps;
+    }
   }
   return hand;
 }
 export function winningIndex(table: Card[], trump: string | null) {
   const value = (c: Card) =>
-    (c.suit === trump ? 20 : c.suit === table[0].suit ? 10 : 0) + strength(c);
+    (c.suit === trump ? 20 : c.suit === table[0].suit ? 10 : 0) +
+    strength(c, trump);
   return table.map(value).indexOf(Math.max(...table.map(value)));
 }

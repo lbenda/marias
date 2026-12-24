@@ -59,6 +59,9 @@ export class Game {
   version = 1;
   state = new Contract();
   trick: Card[] = [];
+  private declarerIndex = 2;
+  private gameTypeOptions = ["SLAM", "MISERE"];
+  private talonTakers = new Set<string>();
   constructor(
     public id: string,
     public gameSeed: number,
@@ -94,6 +97,15 @@ export class Game {
   }
   private hand(p: string) {
     return this.inZone(p + "/hand");
+  }
+  private holdsTrumpSeven(p: string) {
+    return this.cards.some(
+      (card) =>
+        card.rank === "7" &&
+        card.suit === this.state.trumpSuit &&
+        (card.zone === p + "/hand" ||
+          (p === this.declarer && card.zone === trump)),
+    );
   }
   private move(card: Card, zone: string, visible: string | null) {
     card.idx = 1 + Math.max(0, ...this.inZone(zone).map((c) => c.idx));
@@ -156,12 +168,15 @@ export class Game {
   }
   private chooseTalon(p: string) {
     const t = this.inZone(trump);
+    const options = this.hand(p).filter(
+      (card) => !t.length || (card.rank !== "A" && card.rank !== "10"),
+    );
     this.pick(
       p,
       "talon-selection",
       "mariash:talonSelection",
       talon,
-      this.hand(p),
+      options,
       2,
     );
     if (t.length) {
@@ -209,10 +224,28 @@ export class Game {
       customState: structuredClone({ ...this.state }),
     };
   }
-  dispatch(p: string, req: EngineActionRequest) {
-    const action = this.actions.find((a) =>
+  private requestedAction(req: EngineActionRequest) {
+    return this.actions.find((a) =>
       req?.actionId != null ? a.id === req.actionId : a.kind === req?.kind,
     );
+  }
+  rejectionMessage(p: string, req: EngineActionRequest) {
+    const action = this.requestedAction(req);
+    const variant = req?.params?.variant ?? req?.variant;
+    if (
+      this.actor === p &&
+      ((action?.id === "trump-game-declaration" &&
+        (variant === "SEVEN" || variant === "HUNDRED_SEVEN")) ||
+        (action?.id === "trump-game-defense-choice" &&
+          (variant === "DECLARE_SEVEN" ||
+            variant === "DECLARE_HUNDRED_SEVEN"))) &&
+      !this.holdsTrumpSeven(p)
+    )
+      return "Cannot announce Seven without holding the trump seven";
+    return "Invalid action request";
+  }
+  dispatch(p: string, req: EngineActionRequest) {
+    const action = this.requestedAction(req);
     if (!action || !valid(p) || (this.actor !== null && p !== this.actor))
       return false;
     const s = this.state,
@@ -268,13 +301,16 @@ export class Game {
         this.chooseTalon(p);
         break;
       case "mariash:talonSelection":
-        for (const card of picked) card.zone = talon;
+        for (const card of picked) {
+          card.zone = talon;
+          card.visible = null;
+        }
         this.reindex();
-        if (this.inZone(trump).length) this.bind("TRUMP_GAME");
-        else this.offer(p, "binding", "mariash:binding", ["SLAM", "MISERE"]);
+        if (this.inZone(trump).length) this.bind(p, "TRUMP_GAME");
+        else this.offer(p, "binding", "mariash:binding", this.gameTypeOptions);
         break;
       case "mariash:binding":
-        this.bind(variant);
+        this.bind(p, variant);
         break;
       case "mariash:bindingResponse":
         if (variant === "DECLINE") {
@@ -282,25 +318,34 @@ export class Game {
             this.move(card, c + "/hand", c);
           for (const card of this.inZone(talon))
             this.move(card, p + "/hand", p);
+          this.talonTakers.add(p);
+          this.gameTypeOptions =
+            s.bindingVariant === "MISERE" ? ["SLAM"] : ["SLAM", "MISERE"];
           s.bindingVariant = null;
           this.chooseTalon(p);
-        } else if (p === a)
-          this.offer(b, "binding-response", "mariash:bindingResponse", [
-            "ACCEPT",
-            "DECLINE",
-          ]);
+        } else if (this.nextPlayer(p) !== this.declarer)
+          this.offerBindingResponse(this.nextPlayer(p));
         else {
-          this.roles = ["DEFENSE", "DEFENSE", "DECLARER"];
+          this.roles = this.players.map((player) =>
+            player === this.declarer ? "DECLARER" : "DEFENSE",
+          );
           s.trumpSuit = this.inZone(trump)[0]?.suit ?? null;
           if (s.trumpSuit)
             this.offer(
-              c,
+              this.declarer,
               "trump-game-declaration",
               "mariash:trumpGameDeclaration",
-              ["NOTHING", "HUNDRED", "SEVEN", "HUNDRED_SEVEN"],
+              this.holdsTrumpSeven(this.declarer)
+                ? ["NOTHING", "HUNDRED", "SEVEN", "HUNDRED_SEVEN"]
+                : ["NOTHING", "HUNDRED"],
             );
           else
-            this.offer(a, "doubling", "mariash:doubling", ["PASS", "DOUBLE"]);
+            this.offer(
+              this.nextPlayer(this.declarer),
+              "doubling",
+              "mariash:doubling",
+              ["PASS", "DOUBLE"],
+            );
         }
         break;
       case "mariash:trumpGameDeclaration":
@@ -311,7 +356,7 @@ export class Game {
           a,
           "trump-game-defense-choice",
           "mariash:trumpGameDefenseChoice",
-          s.defenseOptions(),
+          s.defenseOptions(this.holdsTrumpSeven(a)),
         );
         break;
       case "mariash:trumpGameDefenseChoice":
@@ -349,12 +394,18 @@ export class Game {
             "Game/main commitment doubling step",
             variant,
           );
-        if (variant === "PASS" && p !== a) this.begin();
+        if (
+          variant === "PASS" &&
+          (p === this.declarer || this.nextPlayer(p) === this.declarer)
+        )
+          this.begin();
         else {
           if (variant !== "PASS") s.doublingVariant = variant;
           const level = levels.indexOf(s.doublingVariant ?? "PASS");
           this.offer(
-            variant === "PASS" ? b : p === c ? a : c,
+            variant === "PASS" || p === this.declarer
+              ? this.nextPlayer(p)
+              : this.declarer,
             "doubling",
             "mariash:doubling",
             ["PASS", ...levels.slice(level + 1, level + 2)],
@@ -370,12 +421,22 @@ export class Game {
     this.version++;
     return true;
   }
-  private bind(v: string) {
+  private get declarer() {
+    return this.players[this.declarerIndex];
+  }
+  private nextPlayer(p: string) {
+    return this.players[(this.players.indexOf(p) + 1) % this.players.length];
+  }
+  private offerBindingResponse(p: string) {
+    const variants = ["ACCEPT"];
+    if (this.state.bindingVariant !== "SLAM" && !this.talonTakers.has(p))
+      variants.push("DECLINE");
+    this.offer(p, "binding-response", "mariash:bindingResponse", variants);
+  }
+  private bind(p: string, v: string) {
+    this.declarerIndex = this.players.indexOf(p);
     this.state.bindingVariant = v;
-    this.offer(this.players[0], "binding-response", "mariash:bindingResponse", [
-      "ACCEPT",
-      "DECLINE",
-    ]);
+    this.offerBindingResponse(this.nextPlayer(p));
   }
   private continueRound() {
     const r = this.state.trumpNegotiationState;
@@ -389,7 +450,7 @@ export class Game {
     else this.begin();
   }
   private begin() {
-    const p = this.players[2];
+    const p = this.declarer;
     for (const t of this.inZone(trump)) this.move(t, p + "/hand", p);
     this.state.doublingVariant ??= "PASS";
     this.phase = "PlayTricks";

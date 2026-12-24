@@ -103,6 +103,14 @@ Content-Type: application/json
 }
 ```
 
+The active TypeScript runtime receives actions at
+`POST /engine/games/{id}/players/{player}/actions`. An unavailable action returns
+HTTP 400 with an `error` field. During a chosen-game Seven declaration, the
+acting player who does not hold the trump seven receives
+`{"error":"Cannot announce Seven without holding the trump seven"}`.
+Other players' invalid requests receive the generic error. Rejection leaves the
+game state and version intact.
+
 ### EngineGameResponse Shape
 
 Key fields:

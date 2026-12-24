@@ -1,7 +1,9 @@
 # T-019: Rules - Trick-Taking
 
 - Parent: F-008
-- Status: Todo
+- Type: Task
+- Feature: F-008
+- Status: Done
 - Owner: docs
 - Related modules: docs
 - Depends on: T-014
@@ -41,3 +43,7 @@ Document trick-taking rules in docs/rules/R-007-playing-tricks.md.
 - Trick-taking rules complete in docs/rules/R-007-playing-tricks.md
 - Card following obligations clear
 - Trick storage rules documented
+
+## Result
+
+See [R-007](../../docs/rules/R-007-playing-tricks.md) for the sourced rules, variant distinctions, examples, Kotlin and TypeScript comparison, and follow-up implementation cases. R-001 and R-006 now refer to the documented trick ranks and Seven rule.

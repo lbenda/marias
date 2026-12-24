@@ -353,6 +353,8 @@ export default function GamePage() {
                                         ? `click ${min} card(s) to auto-confirm`
                                         : `select ${min}–${max} card(s) then confirm`}
                                     {params?.toZone ? ` (→ ${params.toZone})` : ""}.
+                                    {action.id === "talon-selection" && chooseCardsActions.some(a => a.id === "trumpBack") &&
+                                        " Aces and tens cannot be discarded in a trump game. Return the trump card to choose Misère or Slam."}
                                     {isActive && selectedCardIds.length > 0 && (
                                         <> Selected: <strong>{selectedCardIds.join(", ")}</strong></>
                                     )}
@@ -402,6 +404,8 @@ export default function GamePage() {
                                         </button>
                                     ))}
                                 </span>
+                                {(action.id === "trump-game-declaration" || action.id === "trump-game-defense-choice") &&
+                                    <p>To announce Seven, you must hold the trump seven.</p>}
                             </div>
                         );
                     })}

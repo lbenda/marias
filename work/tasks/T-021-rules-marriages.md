@@ -1,41 +1,26 @@
 # T-021: Rules - Marriages (Hlášky)
 
 - Parent: F-008
-- Status: Todo
+- Type: Task
+- Feature: F-008
+- Status: Done
 - Owner: docs
 - Related modules: docs
 - Depends on: T-014
 
 ## Goal
-Document marriage (hláška) rules in docs/rules/R-008-marriages.md.
+Document marriage (hláška) rules in [R-008](../../docs/rules/R-008-marriages.md).
 
 ## Scope
 
-### What is a Marriage
-- King and Queen of the same suit in hand
-- Announced when playing one of the pair
-- Adds bonus points
-
-### Marriage Values
-| Marriage Type | Points |
-|---------------|--------|
-| Non-trump marriage | 20 |
-| Trump marriage | 40 |
-
-### Announcement Rules
-- Can only announce when leading a trick
-- Must hold both K and Q at announcement time
-- Play K or Q to announce
-- Cannot announce "sedma ani sto proti" (rule 23)
-
-### Restrictions
-- Cannot announce Seven or Hundred "against" (counter-announcement)
-- Marriage cards can be part of talon discard considerations
+- Define pair eligibility, point values, timing and ownership of announcements.
+- Document talon and no-trump restrictions, the announced Hundred threshold, and the chosen-trump versus auction differences.
+- Compare the rules with the current TypeScript engine and Kotlin reference, and identify scoring follow-up work.
 
 ## Implementation Notes
-- Marriage tracking already has TODO in GameReducer
-- Need to implement marriage announcement action
-- Need to track announced marriages for scoring
+- Both engines already detect eligible marriages automatically, including on a following play.
+- Add a regression for announcement during a lost trick and retention of a single public marker.
+- Detailed Hundred scoring and settlement remain in [T-020](T-020-rules-scoring-payment.md).
 
 ## Definition of Done
 - Marriage rules complete in docs/rules/R-008-marriages.md

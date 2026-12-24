@@ -29,3 +29,14 @@ Pro automatickou práci použij skill homeai-quota a python C:\work\HomeAi\quota
 ## Účetnictví bez inference
 
 Pro každé nové autonomní vlákno vyber jednu funkci a jeden úkol. Z kořene projektu spusť python C:\work\HomeAi\usage.py start ID_FUNKCE ID_UKOLU se skutečnými identifikátory. Pro F-016 používej F-016 pro smlouvy a F-016-e2e pro infrastrukturu testování. Používej stálá ID mezi běhy. Po ověření spusť python C:\work\HomeAi\usage.py report. Nezapočítávej ručně, neposílej protokoly modelům. Výkazy v .homeai/usage se přepočtou i na začátku následujícího běhu. Chybějící údaje neodhaduj z procent kvóty.
+
+## Autonomní smyčka
+
+Při probuzení automatizací:
+
+1. Spusť `python .homeai/autonomous.py` z kořene projektu.
+2. Na základě jeho výsledku ověř dostupnost 4B/9B přes `C:\work\HomeAi\homeai.py`.
+3. Při dostupné kvótě hlavního cloudového účtu řeš nejvýše jeden `Todo` krok; přípravu, lokální náhled a ověření lze rozdělit mezi 4B a 9B.
+4. Nepokračuj, pokud Git index, lokální uzly nebo pravidlová norma nejsou jednoznačné. Chybějící kvóta znamená pauzu, nikoli odhad kreditů.
+5. Po každém kroku přidej datum, rozsah, ověření, blokace a jediný další krok do `.homeai/PROGRESS.md` a aktualizuj stav příslušného tasku.
+6. Nespouštěj další cloudovou generaci po neúspěšném lokálním kroku. Nejdříve ověř lokálními testy nebo zastav s handoffem.

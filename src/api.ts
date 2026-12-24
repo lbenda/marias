@@ -55,7 +55,9 @@ export async function buildServer() {
         g = games.get(id);
       if (!g) return res.code(404).send(missing);
       if (!g.dispatch(player, req.body))
-        return res.code(400).send({ error: "Invalid action request" });
+        return res
+          .code(400)
+          .send({ error: g.rejectionMessage(player, req.body) });
       changes.emit(id);
       return g.view(player);
     },

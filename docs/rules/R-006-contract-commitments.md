@@ -13,13 +13,32 @@ Contracts define scoring obligations that must be fulfilled independently of win
 
 | Contract      | Requirement                                                    |
 |---------------|----------------------------------------------------------------|
-| Game          | Score more than 50 points                                      |
+| Game          | Score more points than the opposing side                       |
 | Seven         | Win the last trick with a seven of trumps                      |
-| Hundred       | Score at least 100 points                                      |
-| Hundred-Seven | Score at least 100 points AND win last trick with seven of trumps |
+| Hundred       | Score at least 100 points with at most one qualifying marriage (R-008) |
+| Hundred-Seven | Fulfill Hundred AND win the last trick with seven of trumps |
 
 **Notes:**
-- The Seven contract requires winning the final trick with any seven of the trump suit. When this happens, the seven becomes the highest card in that trick, overriding normal trump ranking.
+- The Seven contract requires winning the final trick with the seven of the trump suit. The seven retains its normal rank (see R-007).
+- In chosen Mariash a player may announce Seven or Hundred-Seven only when
+  holding the trump seven. This includes the selected trump card of the declarer
+  and applies to the defender's own holding when announcing Seven against the
+  declarer. A discarded trump seven makes either announcement unavailable.
+  Doubling an existing Seven commitment does not require holding the card.
+- Auction rules vary: the 2014 rules prohibit discarding an announced seven,
+  including the auxiliary seven for Two-Sevens; the 2023 mixed auction rules
+  permit specified Seven commitments without holding that card. Two-Sevens
+  and auction contracts are outside the current chosen-game action flow.
+- Kotlin's active `TrumpGameDeclarationRule` offers announcements irrespective
+  of the holding. TypeScript restricts the actor's options and rejects an
+  unavailable variant before changing state. Reference replays retain the
+  Kotlin actions; tests account for the difference using the actor's visible
+  cards. The defensive action list does not depend on concealed talon contents.
+
+Sources: [ČSM chosen-game rules (2007), section C](https://www.talon.cz/pravidla/mari%C3%A1%C5%A1_pravidla_volen%C3%BD.pdf),
+[ČSM auction rules (2014)](https://www.talon.cz/pravidla/mari%C3%A1%C5%A1_pravidla_licitovan%C3%BD_2014.pdf),
+[ČSM mixed auction rules (2023)](https://www.csm1986.cz/public/CMS_Materialy/02_Licitovany_michany/Dokumenty_CSM/Pravidla_licit.marias_Mix_2023_schvalena.pdf).
+
 - Game winner and contract fulfillment are independent. A player can win the game but fail their contract, or lose the game but fulfill their contract.
 
 ## Turn Order
@@ -37,7 +56,7 @@ Contracts define scoring obligations that must be fulfilled independently of win
 Defense players (as a team of two) may announce their own contracts in addition to or instead of doubling the declarer's contract.
 
 **Rules:**
-- Defense scores are **combined** when evaluating their contracts.
+- Defense scores are **combined** when evaluating their contracts, subject to the single qualifying marriage for an announced Hundred (R-008).
 - Both defense players can announce different contracts.
 - The same contract cannot be announced by both defense players.
 - Defense contracts are evaluated independently from the declarer's contract.
@@ -45,7 +64,7 @@ Defense players (as a team of two) may announce their own contracts in addition 
 **Example:**
 - Declarer: "Game"
 - Defense Player 1: "Double" (declarer's Game is now 2x)
-- Defense Player 2: "Hundred" (defense commits to scoring ≥100 combined)
+- Defense Player 2: "Hundred" (defense commits to scoring ≥100 with one qualifying marriage)
 - Declarer: "Double" (defense's Hundred is now 2x)
 
 Result: Both commitments are doubled independently.
@@ -88,7 +107,7 @@ A player may declare **Open Hand** when they believe their hand is unbeatable.
 **Effects:**
 - If defense accepts, declarer wins all declared contracts automatically.
 - If defense plays, the game proceeds normally but declarer's cards remain visible.
-- Open Hand carries a higher scoring multiplier (see R-009).
+- Assured hands use the applicable base rates and doubling liability rules (see R-009).
 
 **Restrictions:**
 - Can only be declared during the contract selection phase.
@@ -110,6 +129,6 @@ Contract fulfillment and game winner are evaluated independently:
 - **Fulfill contract** = meet the specific contract requirement
 
 A player may win the game but fail their contract (e.g., score 65 points but committed to Hundred).
-Conversely, a player may lose the game but fulfill their contract (e.g., defense scores 105 combined but declarer scores 15, failing their Game contract).
+Conversely, a player may lose the Game component but win their Seven commitment by taking the final trick with the trump Seven.
 
 See R-009 for detailed scoring calculations.
