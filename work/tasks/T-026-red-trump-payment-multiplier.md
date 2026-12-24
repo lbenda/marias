@@ -1,7 +1,7 @@
 # T-026: Implement Red Trump Payment Multiplier
 
 - Parent: F-009
-- Status: Todo
+- Status: Done
 - Owner: engine
 - Related modules: engine
 - Depends on: T-025
@@ -56,3 +56,11 @@ fun calculateScore(state: GameState): RoundResult {
 - Misère/Slam unaffected (no trump)
 - Unit tests for all cases
 - Integration test for complete scoring
+
+## Active TypeScript result
+
+- Added `trumpMultiplier()` in `src/deck.ts`.
+- `src/engine.ts` uses it for both the game and Seven payment bases.
+- `src/deck.test.ts` covers black, Hearts, Diamonds and no-trump.
+- Historical replay results are compared with the rule-based 2x expectation for Diamonds while the fixture remains unchanged.
+- 24. 12. 2026: `npm run verify` passed 40/40 tests and web/build/type checks.

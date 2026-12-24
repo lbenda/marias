@@ -1,4 +1,5 @@
 import React from "react";
+import { isRedSuit } from "../../../../src/deck";
 import type { EngineCardDto } from "../types";
 
 export const SUIT_SYMBOLS: Record<string, string> = {
@@ -9,7 +10,7 @@ export const SUIT_SYMBOLS: Record<string, string> = {
 };
 
 export function suitColor(suitId: string): string {
-    return suitId === "hearts" || suitId === "diamonds" ? "crimson" : "black";
+    return isRedSuit(suitId) ? "crimson" : "black";
 }
 
 export function cardLabel(card: EngineCardDto): string {

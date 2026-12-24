@@ -1,7 +1,7 @@
 # T-025: Add Suit Color Property
 
 - Parent: F-009
-- Status: Todo
+- Status: Done
 - Owner: engine
 - Related modules: engine
 - Depends on: none
@@ -44,3 +44,10 @@ enum class Suit(val symbol: String, val color: SuitColor) {
 - Suit has isRed helper property
 - All existing tests pass
 - Unit tests for color property
+
+## Active TypeScript result
+
+- Added `SuitColor`, `SUIT_COLORS`, `suitColor()` and `isRedSuit()` to `src/deck.ts`.
+- Added unit coverage in `src/deck.test.ts`.
+- The web card view uses the shared suit metadata instead of duplicating red-suit logic.
+- 24. 12. 2026: verified with `npm run verify`; 40/40 tests and both TypeScript builds passed.

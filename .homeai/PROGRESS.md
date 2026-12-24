@@ -116,3 +116,10 @@ Cíl je místně spustitelná a otestovaná hra tří hráčů od založení sto
 - 4B byl probuzen a oba lokální uzly ověřeny.
 - T-018 posouzen 9B proti R-003, R-005, R-006 a R-009. Pravost trumfové, flekovací a open-hand části je duplikována nebo neúplně definovaná.
 - T-018 změněn na `Blocked`; R soubory nebyly upraveny. Příští krok: zjednodušit task, oddělit volený Mariáš od aukce a sjednotit otevřenou ruku s ověřenými prahovými pravidly a R-009.
+
+## 24. 12. 2026 – lokální úlohy T-025 a T-026
+
+- Lokální 9B dostal review úkolů a návrh testů; finální implementaci ověřil hlavní koordinátor lokálním během.
+- T-025 dokončeno: aktivní TypeScript exportuje `SuitColor`, černé/červené barvy a sdílený `isRedSuit()`; CardView nepoužívá duplicitní výčet barev.
+- T-026 dokončeno: red trumf Hearts i Diamonds násobí základ hlavního i sedmového vyúčtování 2×; Misère/Slam a černé trumfy mají násobitel 1.
+- `npm run verify` prošlo: 40/40 testů, TypeScript engine/web typecheck a Vite build.

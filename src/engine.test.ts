@@ -137,7 +137,21 @@ for (const seed of new Set(rows.map((r) => r.seed))) {
             game.dispatch(r.actor, { actionId: r.id, params: r.params }),
             msg,
           );
-        else assert.deepEqual(view.customState, r.result);
+        else {
+          const expected = structuredClone(r.result as Record<string, unknown>);
+          if (game.state.trumpSuit === "diamonds") {
+            if (typeof expected.trumpGamePaymentPerOpponent === "number")
+              expected.trumpGamePaymentPerOpponent *= 2;
+            if (typeof expected.trumpSevenPaymentPerOpponent === "number")
+              expected.trumpSevenPaymentPerOpponent *= 2;
+            if (expected.paymentNetByPlayer) {
+              const payments = expected.paymentNetByPlayer as Record<string, number>;
+              for (const player of Object.keys(payments))
+                payments[player] *= 2;
+            }
+          }
+          assert.deepEqual(view.customState, expected);
+        }
       }
     },
   );

@@ -5,7 +5,15 @@ import type {
   EngineZoneDto,
 } from "../ui/web/src/types.ts";
 import { Contract, levels } from "./contract.ts";
-import { deck, deal, cuts, legal, winningIndex, type Card } from "./deck.ts";
+import {
+  deck,
+  deal,
+  cuts,
+  legal,
+  winningIndex,
+  trumpMultiplier,
+  type Card,
+} from "./deck.ts";
 export const rules = "marias:three-player:v1";
 const trump = "table/trump",
   talon = "table/talon";
@@ -518,7 +526,7 @@ export class Game {
       .slice(-3)
       .some((t) => t.rank === "7" && t.suit === s.trumpSuit);
     s.trumpSevenWinner = seven ? winner : "NOBODY";
-    const base = s.trumpSuit === "hearts" ? 2 : 1,
+    const base = trumpMultiplier(s.trumpSuit),
       points = Math.max(d, f);
     const bonus =
       d !== f && points > 100 ? 1 + Math.floor((points - 100) / 10) : 0;

@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deck, legal, winningIndex } from "./deck.ts";
+import {
+  deck,
+  isRedSuit,
+  legal,
+  suitColor,
+  trumpMultiplier,
+  winningIndex,
+} from "./deck.ts";
 
 const cards = deck(1);
 const pick = (...ids: string[]) =>
@@ -27,4 +34,24 @@ test("all led-suit cards remain legal after the trick has been trumped", () => {
     legal(hand, table, "hearts"),
     pick("7♣", "K♣", "A♣"),
   );
+});
+
+test("suits expose stable black and red color metadata", () => {
+  assert.equal(suitColor("spades"), "BLACK");
+  assert.equal(suitColor("clubs"), "BLACK");
+  assert.equal(suitColor("diamonds"), "RED");
+  assert.equal(suitColor("hearts"), "RED");
+  assert.equal(isRedSuit("hearts"), true);
+  assert.equal(isRedSuit("diamonds"), true);
+  assert.equal(isRedSuit("spades"), false);
+  assert.equal(isRedSuit("clubs"), false);
+  assert.equal(isRedSuit("unknown"), false);
+});
+
+test("red trumps double rates while black and no-trump games do not", () => {
+  assert.equal(trumpMultiplier("spades"), 1);
+  assert.equal(trumpMultiplier("clubs"), 1);
+  assert.equal(trumpMultiplier("hearts"), 2);
+  assert.equal(trumpMultiplier("diamonds"), 2);
+  assert.equal(trumpMultiplier(null), 1);
 });

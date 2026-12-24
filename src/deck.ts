@@ -6,6 +6,22 @@ export type Card = {
   visible: string | null;
   idx: number;
 };
+export type SuitColor = "BLACK" | "RED";
+export const SUIT_COLORS: Readonly<Record<string, SuitColor>> = {
+  spades: "BLACK",
+  clubs: "BLACK",
+  diamonds: "RED",
+  hearts: "RED",
+};
+export function suitColor(suit: string): SuitColor {
+  return SUIT_COLORS[suit] ?? "BLACK";
+}
+export function isRedSuit(suit: string): boolean {
+  return suitColor(suit) === "RED";
+}
+export function trumpMultiplier(suit: string | null): 1 | 2 {
+  return suit && isRedSuit(suit) ? 2 : 1;
+}
 export const cuts = {
   TOP: 3,
   UNDER_TOP: 7,
