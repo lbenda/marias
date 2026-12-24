@@ -1,7 +1,7 @@
 # T-041: Server API for game type selection
 
 - Parent: F-013
-- Status: Todo
+- Status: Blocked
 - Owner: server
 - Related modules: server
 - Depends on: T-040
@@ -19,3 +19,9 @@ Expose game type selection and override actions via the REST API.
 - REST API allows players to select and override game types.
 - API correctly reflects the current phase and active player.
 - Integration tests verify the end-to-end flow from engine to API.
+
+## Local coordination result
+
+- 24. 12. 2026: local 9B review found this task describes a dedicated ruleset/game-type endpoint that is no longer consistent with the active architecture.
+- Game type and override actions are already generic `EngineActionRequest`/`/actions` operations in `src/engine.ts` and `src/api.ts`.
+- Reopen only after defining the missing API behavior relative to the generic action provider, not as a second server-specific route.

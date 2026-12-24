@@ -214,6 +214,23 @@ export default function GamePage() {
         const kind = action.kind.split(":").pop() ?? action.kind;
         return kind.replace(/([A-Z])/g, " $1").trim();
     };
+    const variantLabel = (actionId: string, variant: string): string => {
+        const labels: Record<string, string> = {
+            TRUMP_GAME: "Trump Game",
+            MISERE: "Misère",
+            SLAM: "Slam",
+            ACCEPT: "Good / Accept",
+            DECLINE: "Take talon / Override",
+            PASS: "Pass",
+            NOTHING: "Nothing",
+            SEVEN: "Seven",
+            HUNDRED: "Hundred",
+            HUNDRED_SEVEN: "Hundred-Seven",
+        };
+        return actionId === "binding" || actionId === "binding-response"
+            ? labels[variant] ?? variant
+            : variant;
+    };
 
     if (loading && !game) {
         return <div style={{ padding: 40 }}><h3>Loading game...</h3></div>;
@@ -400,7 +417,7 @@ export default function GamePage() {
                                                 cursor: "pointer"
                                             }}
                                         >
-                                            {v}
+                                            {variantLabel(action.id, v)}
                                         </button>
                                     ))}
                                 </span>

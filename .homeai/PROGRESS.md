@@ -123,3 +123,15 @@ Cíl je místně spustitelná a otestovaná hra tří hráčů od založení sto
 - T-025 dokončeno: aktivní TypeScript exportuje `SuitColor`, černé/červené barvy a sdílený `isRedSuit()`; CardView nepoužívá duplicitní výčet barev.
 - T-026 dokončeno: red trumf Hearts i Diamonds násobí základ hlavního i sedmového vyúčtování 2×; Misère/Slam a černé trumfy mají násobitel 1.
 - `npm run verify` prošlo: 40/40 testů, TypeScript engine/web typecheck a Vite build.
+
+## 24. 12. 2026 – lokální úloha T-041
+
+- 9B obdržel T-041 a auditoval `src/api.ts`.
+- Task označen Blocked: popisuje nový dedicated server endpoint, ale aktivní API už používá generické engine actions přes `/engine/games/:id/players/:player/actions`.
+- Další lokální úloha T-042 musí kontrolovat UI rendering existujících Binding variant, nikoli vytvářet druhý samostatný API protokol.
+
+## 24. 12. 2026 – lokální úloha T-042
+
+- UI GamePage používá existující `allowedActions` a nepřidává vlastní ranking.
+- Přidány čitelné Binding/BindingResponse varianty: Trump Game, Misère, Slam, Good/Accept a Take talon/Override.
+- T-042 dokončeno jako malá UI úprava bez samostatného serverového routing.
