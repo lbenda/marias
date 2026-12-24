@@ -36,3 +36,4 @@ replay_pid*
 
 /node_modules/
 /.homeai/usage/
+/.homeai/autonomous-status.json

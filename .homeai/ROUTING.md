@@ -40,3 +40,20 @@ Při probuzení automatizací:
 4. Nepokračuj, pokud Git index, lokální uzly nebo pravidlová norma nejsou jednoznačné. Chybějící kvóta znamená pauzu, nikoli odhad kreditů.
 5. Po každém kroku přidej datum, rozsah, ověření, blokace a jediný další krok do `.homeai/PROGRESS.md` a aktualizuj stav příslušného tasku.
 6. Nespouštěj další cloudovou generaci po neúspěšném lokálním kroku. Nejdříve ověř lokálními testy nebo zastav s handoffem.
+
+## Sdílené vyhledávání
+
+Před výběrem souboru nebo symbolu použij ThinkPad index:
+
+~~~powershell
+python C:\work\HomeAi\search.py search marias "<zpracovávána věc>" --limit 5
+~~~
+
+Při změně zdrojů spusť před handoffem:
+
+~~~powershell
+python C:\work\HomeAi\search.py index marias --root C:\work\lbenda\marias-ts
+python C:\work\HomeAi\search.py embed marias
+~~~
+
+Toto pravidlo platí pro Codex, Copilot i další cloudové i lokální koordinátory. Úspěch měří `search.py status`; pokud index není dostupný, použij lokální `git grep` nebo `rg` a výsledek označ jako nedoindexovaný.
