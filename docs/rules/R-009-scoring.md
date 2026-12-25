@@ -71,6 +71,11 @@ The general ceiling is 500 stake units per payable game after multipliers. The c
 
 An assured hand (ložená hra) is established from the cards and guaranteed result; the ordinary hand is paid at its usual rate. For a guaranteed hand with a double, the non-doubling defenders owe their normal undoubled share. The doubling defenders divide the remaining liability between themselves. Formal tests must establish the guaranteed result and who participated in doubling. An open-hand claim that an opponent disputes can lead to play with the claiming player's cards exposed. See the variant-specific assured-hand and penalty provisions.
 
+The open-hand limit is configurable for tournament use and defaults to the
+standard limit used by the other game commitments. Red-trump multipliers remain
+unchanged from the selected commitment and do not acquire a separate open-hand
+rate.
+
 Renonc penalties transfer the fixed minor or major amount to each other player. Serious play violations may additionally forfeit the game and require the offender to cover the side's liability. The auction rules distinguish procedural errors and in-play forfeits. Penalties and rule-error handling belong to T-022. The auction mistake rules include a special surrender after bidding ordinary Seven (Article II.17).
 
 Tournament premium points (PB) reward games according to the particular tournament's scoring tables. At 50 PB or more the result is recorded on the table sheet and authenticated by the involved players. A virtual cash balance alone cannot establish PB. Implementing tournament records, exact PB award tables, the raised limit and renonc procedures is separate from the playable three-player settlement.

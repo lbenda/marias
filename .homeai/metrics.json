@@ -1,0 +1,15 @@
+{
+  "total_tasks": 61,
+  "completed_tasks": 50,
+  "completed_pct": 82.0,
+  "human_blocked_tasks": 4,
+  "human_blocked_pct": 6.6,
+  "blocked_tasks": 4,
+  "counts": {
+    "Merged": 33,
+    "Done": 17,
+    "Todo": 6,
+    "In Progress": 1,
+    "Blocked": 4
+  }
+}

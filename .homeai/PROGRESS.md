@@ -135,3 +135,29 @@ Cíl je místně spustitelná a otestovaná hra tří hráčů od založení sto
 - UI GamePage používá existující `allowedActions` a nepřidává vlastní ranking.
 - Přidány čitelné Binding/BindingResponse varianty: Trump Game, Misère, Slam, Good/Accept a Take talon/Override.
 - T-042 dokončeno jako malá UI úprava bez samostatného serverového routing.
+
+## 25. 12. 2026 – zpracování Q-005 a Q-006
+
+- Q-005 odblokovalo T-018: open-hand má vlastní konfigurovatelný limit, defaultně standardní limit ostatních závazků, red-trump násobitel zůstává stejný.
+- Q-006 odblokovalo T-041: game-type selection a Binding/BindingResponse zůstávají na generickém `/actions` endpointu.
+- Metrika znovu počítá 4 Blocked úkoly člověka: Q-001 až Q-004. Aktuální stav je určen z `.homeai/answers.md`.
+- T-047 má In Progress komponentu `GenericActionRenderer`; její integrace do dedikovavé debug stránky i nový React test jsou další krok.
+
+## 25. 12. 2026 – metrika a člověkem blokované otázky
+
+- Přidán `.homeai/metrics.py`; vypočítá procento dokončených tasků, procento tasků Blocked čekajících na člověka a stavové počty.
+- Přidány `.homeai/questions.md` a `.homeai/answers.md`.
+- Aktuální stav je určen z tasků: dokončení je Merged nebo Done; blokovanost člověkem je odpovídající task ve stavu Blocked.
+
+## 25. 12. 2026 – efektivní plán lokálních modelů
+
+- Napsán návod pro 4B/9B do `.homeai/ROUTING.md`: 4B pouze diagnostika a hraniční případy do 3000 bajtů, 9B jeden soubor/review/test do 7000 bajtů.
+- Přidal se měřitelný test přínosu: výstup musí být použitelný bez oprav a šetřit víc času, než stojí kontrola.
+- Vytvořen `.homeai/PLAN.md` rozdělený na Fáze 1–4. První lokální segment je T-047, poté T-048, T-049 a finální Mariáš průchod.
+- `autonomous.py` nyní preferuje T-047–T-049 před starými nebo blokovanými pravidlovými úkoly.
+
+## 25. 12. 2026 – automatický průchod 08:22
+
+- 4B byl probuzen, ověřen a zastaven; 9B je dostupný.
+- T-047 byl předložen 4B i rozhraní GamePage. 4B přidal neplatný požadavek na klientské ověřování prázdného variant seznamu; server je autoritou a UI nesmí generovat vlastní chybu.
+- 9B audit vstup překročil lokální vstupní limit. T-047 zůstává `Todo`; další krok je vytvořit čistý komponentový návrh bez 4B mylné znalosti a ověřit ho existujícími React/test nástroji.

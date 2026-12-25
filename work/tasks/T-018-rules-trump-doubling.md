@@ -1,7 +1,7 @@
 # T-018: Rules - Trump Selection and Doubling
 
 - Parent: F-008
-- Status: Blocked
+- Status: Todo
 - Owner: docs
 - Related modules: docs
 - Depends on: T-014
@@ -69,3 +69,4 @@ Rules 19-22:
 - The task's Article II rule-number citation is not verifiable from the provided context.
 - Open-hand criteria use qualitative "unbeatable" wording without measurable thresholds or verified chosen-trump versus auction differences.
 - No rule file was changed. Reopening requires consolidating this task into the existing R files, removing duplicate or conflicting text and supplying a verified source for the article-level citations.
+- User Q-005: open-hand may use a separate configurable limit, default to the standard limit, and retain the same red-trump multiplier. The task is reopened with this decision.

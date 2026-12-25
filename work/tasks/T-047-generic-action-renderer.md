@@ -1,7 +1,7 @@
 # T-047: Create GenericActionRenderer component
 
 - Parent: F-015
-- Status: Todo
+- Status: In Progress
 - Owner: ui
 - Related modules: ui/web
 
@@ -25,3 +25,10 @@ Deliver a reusable component that can render any server-provided action list and
 - [ ] Component renders actions with labels or type names.
 - [ ] Empty state displayed when no actions available.
 - [ ] Component is integrated in a sample page and responds to prop updates.
+
+## Active TypeScript result
+
+- Added `ui/web/src/components/GenericActionRenderer.tsx`.
+- Supports `ChooseVariant`, `ChooseCards`, `ExecuteOnly` and a fallback action button.
+- Supports the empty state and prop changes.
+- Integration in the main or dedicated page remains for the next bounded step.
